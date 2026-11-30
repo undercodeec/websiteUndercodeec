@@ -22,6 +22,7 @@ import {
 import { hermesApi } from "@/lib/hermes/api";
 import { ORIGIN_OPTIONS } from '@/lib/hermes/meta-attribution.mjs';
 import OriginBadge from '../_components/OriginBadge';
+import styles from './pipeline.module.css';
 import { canMoveLeadStage } from "@/lib/hermes/lead-stage-transitions.mjs";
 import {
   activeHandoff,
@@ -303,11 +304,11 @@ export default function LeadsPipelinePage() {
         />
       ) : (
         <>
-          <section className="crm-kanban" aria-label="Pipeline Kanban">
+          <section className={`crm-kanban ${styles.board}`} aria-label="Pipeline Kanban">
             {LEAD_STAGES.map((stage) => (
               <div
                 key={stage}
-                className={`crm-kanban-column is-${STAGE_META[stage].tone} ${
+                className={`crm-kanban-column ${styles.column} is-${STAGE_META[stage].tone} ${
                   dragOverStage === stage ? "is-drag-over" : ""
                 }`}
                 onDragOver={(event) => {
@@ -332,7 +333,12 @@ export default function LeadsPipelinePage() {
                   </div>
                   <span>{leadsByStage[stage].length}</span>
                 </header>
-                <div className="crm-kanban-stack">
+                <div
+                  className={`crm-kanban-stack ${styles.stack}`}
+                  role="region"
+                  aria-label={`Leads en ${STAGE_META[stage].label}`}
+                  tabIndex={0}
+                >
                   {leadsByStage[stage].length === 0 ? (
                     <div className="crm-kanban-empty">Suelta un lead aquí</div>
                   ) : (
@@ -354,7 +360,7 @@ export default function LeadsPipelinePage() {
             ))}
           </section>
 
-          <section className="crm-lead-mobile-list" aria-label="Lista de leads">
+          <section className={`crm-lead-mobile-list ${styles.mobileList}`} aria-label="Lista de leads" tabIndex={0}>
             {leads.map((lead) => (
               <article key={lead.id}>
                 <LeadCard lead={lead} updating={updatingId === lead.id} />
