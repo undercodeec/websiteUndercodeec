@@ -38,11 +38,11 @@ const NAV_ITEMS = [
   { href: "/admin/crm", label: "Resumen", icon: LayoutDashboard, exact: true },
   { href: "/admin/crm/publicidad", label: "Publicidad y atribución", icon: BarChart3 },
   { href: "/admin/crm/origen", label: "Origen de conversaciones", icon: BarChart3 },
-  { href: "/admin/crm/leads", label: "Pipeline", icon: Rows3 },
-  { href: "/admin/crm/inbox", label: "Inbox", icon: Inbox },
+  { href: "/admin/crm/leads", label: "Leads", icon: Rows3 },
+  { href: "/admin/crm/inbox", label: "WhatsApp", icon: Inbox },
   { href: "/admin/crm/aprendizajes", label: "Aprendizajes", icon: Lightbulb, adminOnly: true },
   { href: "/admin/crm/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/admin/crm/campanas", label: "CampaÃ±as", icon: Send },
+  { href: "/admin/crm/campanas", label: "Campañas", icon: Send },
   { href: "/admin/crm/administracion", label: "Administración", icon: BriefcaseBusiness },
   { href: "/admin/crm/configuracion/tarifas", label: "Tarifas y promociones", icon: Tags, adminOnly: true, section: "Configuración" },
 ];
@@ -302,7 +302,8 @@ export default function CrmShell({ children }) {
                   href={item.href}
                   className={`crm-nav-entry ${active ? "is-active" : ""}`}
                   aria-current={active ? "page" : undefined}
-                  title={sidebarCollapsed ? item.label : undefined}
+                  aria-label={item.label}
+                  title={item.label}
                 >
                   <Icon size={19} aria-hidden="true" />
                   <span>{item.label}</span>
@@ -476,7 +477,7 @@ export default function CrmShell({ children }) {
           <div
             className={`crm-live-status ${realtimeConnected ? "is-realtime" : "is-reconnecting"}`}
             role="status"
-            aria-label={realtimeConnected ? "Inbox en tiempo real activo" : "Reconectando Inbox"}
+            aria-label={realtimeConnected ? "WhatsApp en tiempo real activo" : "Reconectando WhatsApp"}
           >
             <i aria-hidden="true" />
             <span>{realtimeConnected ? "Tiempo real activo" : "Reconectando…"}</span>
