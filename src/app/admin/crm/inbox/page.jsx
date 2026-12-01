@@ -37,6 +37,7 @@ import { ORIGIN_OPTIONS } from '@/lib/hermes/meta-attribution.mjs';
 import { inboxMediaKind } from '@/lib/hermes/inbox-media.mjs';
 import { presentHermesIncident } from "@/lib/hermes/incidents.mjs";
 import { startHumanTakeover } from "@/lib/hermes/human-takeover.mjs";
+import { activateInboxContextModal, watchInboxContextBreakpoint } from "@/lib/hermes/inbox-context-modal.mjs";
 import {
   conversationActivityAt,
   createInboxRequestGuard,
@@ -183,6 +184,28 @@ export default function InboxPage() {
   const [resolutionAction, setResolutionAction] = useState("RETURN_TO_HERMES");
   const [resolutionText, setResolutionText] = useState("");
   const [toast, setToast] = useState(null);
+  const [contextOpenFor, setContextOpenFor] = useState("");
+  const contextPanelRef = useRef(null);
+  const contextToggleRef = useRef(null);
+  const inboxListRef = useRef(null);
+  const chatPanelRef = useRef(null);
+  const contextVisible = Boolean(conversation && contextOpenFor && contextOpenFor === selectedId);
+  const closeContext = useCallback((restoreFocus = true) => {
+    setContextOpenFor("");
+    if (restoreFocus) requestAnimationFrame(() => contextToggleRef.current?.focus());
+    else requestAnimationFrame(() => contextPanelRef.current?.focus());
+  }, []);
+  useEffect(() => watchInboxContextBreakpoint({
+    media: window.matchMedia('(max-width: 1200px)'), document,
+    panel: () => contextPanelRef.current,
+    focusCompact: () => requestAnimationFrame(() => (contextToggleRef.current || (selectedIdRef.current ? chatPanelRef.current : inboxListRef.current))?.focus()),
+  }), []);
+  useEffect(() => {
+    if (!contextVisible || !contextPanelRef.current) return;
+    const media = window.matchMedia('(max-width: 1200px)');
+    if (!media.matches) { closeContext(false); return; }
+    return activateInboxContextModal({ panel: contextPanelRef.current, document, media, close: closeContext });
+  }, [contextVisible, closeContext]);
   const messagesEndRef = useRef(null);
   const selectedIdRef = useRef(selectedId);
   const selectionGenerationRef = useRef(0);
@@ -196,6 +219,7 @@ export default function InboxPage() {
   const setSelectedId = useCallback((value) => {
     const id = typeof value === "function" ? value(selectedIdRef.current) : value;
     if (id === selectedIdRef.current) return;
+    setContextOpenFor("");
     // Invalidate synchronously, including A -> B -> A before requests settle.
     selectedIdRef.current = id;
     selectionGenerationRef.current += 1;
@@ -658,7 +682,7 @@ export default function InboxPage() {
 
   return (
     <div className={`crm-inbox ${selectedId ? "has-selection" : ""}`}>
-      <aside className="crm-inbox-list">
+      <aside className="crm-inbox-list" ref={inboxListRef} tabIndex={-1}>
         <header className="crm-inbox-list-header">
           <div>
             <span className="crm-eyebrow">WhatsApp</span>
@@ -773,7 +797,7 @@ export default function InboxPage() {
         )}
       </aside>
 
-      <section className="crm-chat-panel">
+      <section className="crm-chat-panel" ref={chatPanelRef} tabIndex={-1}>
         {!selectedId ? (
           <div className="crm-chat-placeholder">
             <div><Inbox size={30} /></div>
@@ -811,10 +835,17 @@ export default function InboxPage() {
                 {CONVERSATION_STATUS[conversation.status] || conversation.status}
               </div>
               <div className="crm-chat-actions">
+                <button type="button" className="crm-icon-button crm-context-toggle" ref={contextToggleRef}
+                  aria-label="Ver contexto de la conversación" aria-controls="crm-inbox-context"
+                  aria-expanded={contextOpenFor === selectedId}
+                  onClick={() => { if (contextOpenFor === selectedId) closeContext(); else setContextOpenFor(selectedId); }}>
+                  <UserRound size={19} />
+                </button>
                 {conversation.status === "CLOSED" ? (
                   <button
                     type="button"
                     className="crm-button is-primary crm-reopen-button"
+                    aria-label="Reabrir con Hermes"
                     onClick={reopenConversation}
                     disabled={actionLoading || Boolean(handoff)}
                     title={
@@ -1111,7 +1142,8 @@ export default function InboxPage() {
         ) : null}
       </section>
 
-      <aside className="crm-context-panel">
+      <aside id="crm-inbox-context" ref={contextPanelRef} className={`crm-context-panel${contextVisible ? " is-open" : ""}`} aria-label="Contexto de la conversación" role={contextVisible ? "dialog" : undefined} aria-modal={contextVisible ? "true" : undefined} tabIndex={0}>
+        <button type="button" className="crm-context-close crm-button is-secondary" onClick={() => closeContext()}>Cerrar contexto <X size={16} /></button>
         {conversation ? (
           <>
             <section>
