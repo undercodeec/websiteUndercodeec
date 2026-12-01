@@ -1,0 +1,46 @@
+/* Keep each stage independently scrollable while its heading remains visible. */
+.board:global(.crm-kanban) {
+  min-height: 0;
+  height: clamp(320px, 65vh, 720px);
+  height: clamp(320px, 65dvh, 720px);
+}
+
+.column:global(.crm-kanban-column) {
+  min-height: 0;
+  height: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.column > header {
+  flex: none;
+}
+
+.stack:global(.crm-kanban-stack) {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-color: #c7c2ff transparent;
+  scrollbar-width: thin;
+}
+
+.stack > * {
+  flex-shrink: 0;
+}
+
+.mobileList:global(.crm-lead-mobile-list) {
+  max-height: clamp(320px, 65vh, 720px);
+  max-height: clamp(320px, 65dvh, 720px);
+  overflow-y: auto;
+}
+
+.mobileList > * {
+  flex-shrink: 0;
+}
+
+.stack:focus-visible,
+.mobileList:focus-visible {
+  outline: 2px solid var(--crm-brand);
+  outline-offset: -2px;
+}
