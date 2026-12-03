@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import "../../../public/landing-primary/css/hero-particles.css";
 
-const SCRIPT_URL = "/landing-primary/js/home-hero-particles.js?v=20261103-mobile-grid";
+const SCRIPT_URL = "/landing-primary/js/home-hero-particles.js?v=20261202-particle-fidelity";
 
 export default function HeroParticles() {
   const clipRef = useRef(null);
@@ -13,12 +13,15 @@ export default function HeroParticles() {
     const hero = clip?.parentElement;
     if (!hero) return undefined;
     const mobileMedia = window.matchMedia("(max-width: 767px)");
+    const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let cancelled = false;
     let dispose = () => {};
     let frame = 0;
     let idle = 0;
     let timer = 0;
+    let loader = null;
+    let retries = 0;
     const mount = () => {
       if (!cancelled && !mobileMedia.matches && window.mountHeroParticles) {
         dispose = window.mountHeroParticles(hero, clip);
@@ -26,7 +29,7 @@ export default function HeroParticles() {
     };
 
     const start = () => {
-      if (cancelled || mobileMedia.matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (cancelled || mobileMedia.matches || reducedMedia.matches) return;
       if (window.mountHeroParticles) {
         mount();
         return;
@@ -34,18 +37,33 @@ export default function HeroParticles() {
       let script = document.querySelector('script[data-hero-particles-loader]');
       if (!script) {
         script = document.createElement("script");
-        script.src = SCRIPT_URL;
+        script.src = retries ? `${SCRIPT_URL}&retry=1` : SCRIPT_URL;
         script.dataset.heroParticlesLoader = "true";
+        // Remove failed loaders even when this instance stops listening on mobile.
+        script.addEventListener("error", () => script.remove(), { once: true });
         document.head.append(script);
       }
+      loader = script;
       script.addEventListener("load", mount, { once: true });
+      script.addEventListener("error", onLoadError, { once: true });
+    };
+
+    const onLoadError = () => {
+      loader?.removeEventListener("load", mount);
+      loader?.remove();
+      loader = null;
+      // Retry a transient script/network failure once; the CSS grid remains visible otherwise.
+      if (!cancelled && !mobileMedia.matches && !reducedMedia.matches && retries++ === 0) {
+        timer = window.setTimeout(start, 1000);
+      }
     };
 
     const stop = () => {
       window.cancelAnimationFrame(frame);
       if (idle) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
-      document.querySelector('script[data-hero-particles-loader]')?.removeEventListener("load", mount);
+      loader?.removeEventListener("load", mount);
+      loader?.removeEventListener("error", onLoadError);
       dispose();
       dispose = () => {};
     };
@@ -60,16 +78,18 @@ export default function HeroParticles() {
         }
       });
     };
-    const onMobileChange = () => {
-      if (mobileMedia.matches) stop();
+    const onMediaChange = () => {
+      if (mobileMedia.matches || reducedMedia.matches) stop();
       else schedule();
     };
-    mobileMedia.addEventListener("change", onMobileChange);
-    if (!mobileMedia.matches) schedule();
+    mobileMedia.addEventListener("change", onMediaChange);
+    reducedMedia.addEventListener("change", onMediaChange);
+    if (!mobileMedia.matches && !reducedMedia.matches) schedule();
 
     return () => {
       cancelled = true;
-      mobileMedia.removeEventListener("change", onMobileChange);
+      mobileMedia.removeEventListener("change", onMediaChange);
+      reducedMedia.removeEventListener("change", onMediaChange);
       stop();
     };
   }, []);
