@@ -28,6 +28,7 @@ import {
 import {
   HERMES_CONVERSATION_READ_EVENT,
   HERMES_CUSTOMER_MESSAGE_EVENT,
+  HERMES_PAYMENT_REVIEW_EVENT,
   hermesApi,
 } from "@/lib/hermes/api";
 import { useCrmSession } from '../_components/CrmSession';
@@ -345,8 +346,14 @@ export default function InboxPage() {
       }
     };
     window.addEventListener(HERMES_CUSTOMER_MESSAGE_EVENT, handleCustomerMessage);
+    const handlePaymentReview = (event) => {
+      if (event.detail?.conversationId === selectedId) void loadConversation(selectedId, true);
+      void loadConversations(true);
+    };
+    window.addEventListener(HERMES_PAYMENT_REVIEW_EVENT, handlePaymentReview);
     return () => {
       window.removeEventListener(HERMES_CUSTOMER_MESSAGE_EVENT, handleCustomerMessage);
+      window.removeEventListener(HERMES_PAYMENT_REVIEW_EVENT, handlePaymentReview);
     };
   }, [loadConversation, loadConversations, selectedId]);
 
@@ -493,9 +500,12 @@ export default function InboxPage() {
         await hermesApi.rejectTransfer(transfer.id, { expectedStatus: transfer.status, reviewNote: paymentNote.trim() });
       }
       await Promise.all([loadConversation(selectedId, true), loadConversations(true)]);
-      setToast({ tone: 'success', message: action === 'approve' ? 'Pago aprobado.' : 'Comprobante rechazado.' });
+      setToast({ tone: 'success', message: action === 'approve'
+        ? 'Aprobación guardada. Verifica abajo si se envió el aviso al cliente.'
+        : 'Rechazo guardado. Verifica abajo si se envió el aviso al cliente.' });
     } catch (requestError) {
       setToast({ tone: 'error', message: apiErrorMessage(requestError, 'No se pudo guardar la decisión.') });
+      if (requestError?.status === 409) void loadConversation(selectedId, true);
     } finally { setActionLoading(false); }
   };
 
@@ -1156,8 +1166,18 @@ export default function InboxPage() {
             {transfer && (
               <section className="crm-panel">
                 <span className="crm-context-label">Transferencia bancaria</span>
-                <p>Estado: <strong>{transfer.status}</strong></p>
+                <p>Estado: <strong>{({ PROOF_RECEIVED: 'Comprobante recibido · pendiente', UNDER_REVIEW: 'En revisión humana', APPROVED: 'Pago aprobado', REJECTED: 'Comprobante rechazado', INSTRUCTIONS_SENT: 'Esperando comprobante', INSTRUCTIONS_PREPARED: 'Preparando instrucciones' })[transfer.status] || transfer.status}</strong></p>
                 <p>Monto esperado: {transfer.currency} {transfer.amountExpected}</p>
+                {['APPROVED', 'REJECTED'].includes(transfer.status) &&
+                  <p role="status">Aviso por WhatsApp: <strong>{transfer.decisionNotice?.status === 'CONFIRMED'
+                    ? 'Enviado y confirmado por Meta'
+                    : transfer.decisionNotice?.status === 'SUPPRESSED' || transfer.decisionNotice?.status === 'REJECTED'
+                      ? 'No enviado; requiere seguimiento del operador'
+                      : transfer.decisionNotice?.status === 'AMBIGUOUS'
+                        ? 'Entrega incierta; comprueba el chat antes de contactar de nuevo'
+                        : 'Sin confirmación de envío; requiere seguimiento'}</strong></p>}
+                {['PROOF_RECEIVED', 'UNDER_REVIEW'].includes(transfer.status) &&
+                  <p role="status">El archivo no confirma el pago. Abre el comprobante y comprueba la transferencia antes de decidir; tras la decisión se intentará avisar al cliente por WhatsApp.</p>}
                 {transfer.proofMessages?.length > 0 && <p>{transfer.proofMessages.length} comprobante(s) en este chat. Revisa el último adjunto antes de decidir.</p>}
                 {['PROOF_RECEIVED', 'UNDER_REVIEW'].includes(transfer.status) && (
                   <div>
