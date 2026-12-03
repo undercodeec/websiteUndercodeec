@@ -13,7 +13,7 @@ const Blog = () => {
             <div className="info" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <img
                 src="/assets/img/undercode-logo.png"
-                alt="UnderCodeec"
+                alt="Undercode"
                 style={{ filter: 'brightness(0) invert(1)', width: '50px', height: 'auto', flexShrink: 0 }}
               />
               <h3 style={{ margin: 0 }}>Creando Soluciones Digitales:
@@ -23,7 +23,7 @@ const Blog = () => {
           <div className="col-lg-5">
             <div className="bttns text-end">
               <a
-                href="https://wa.me/593999739534?text=Hola%20Undercodeec%2C%20me%20gustar%C3%ADa%20obtener%20informaci%C3%B3n%20sobre%20sus%20servicios."
+                href="https://wa.me/593999739534?text=Hola%20Undercode%2C%20me%20gustar%C3%ADa%20obtener%20informaci%C3%B3n%20sobre%20sus%20servicios."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn rounded-pill bg-white border-1 border-white text-dark sm-butn me-2 hover-lift"
@@ -113,7 +113,7 @@ const Blog = () => {
               </div>
               <div className="col-lg-6">
                 <small className="small">
-                  © 2025 <a href="/politicas-playconsole" className="fw-bold text-decoration-underline">Undercodeec</a>. Todos los derechos reservados y diseñados por nosotros.
+                  © 2025 <a href="/politicas-playconsole" className="fw-bold text-decoration-underline">Undercode</a>. Todos los derechos reservados y diseñados por nosotros.
                 </small>
               </div>
             </div>

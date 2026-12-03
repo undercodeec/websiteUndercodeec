@@ -87,7 +87,7 @@ const Footer = ({ noWave }) => {
             <div className="info" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <motion.img
                 src="/assets/img/undercode-logo.png"
-                alt="UnderCodeec"
+                alt="Undercode"
                 style={{ filter: 'brightness(0) invert(1)', width: '50px', height: 'auto', flexShrink: 0 }}
                 initial={{ opacity: 0, rotate: -20, scale: 0.7 }}
                 whileInView={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -117,7 +117,7 @@ const Footer = ({ noWave }) => {
           >
             <div className="bttns text-end">
               <motion.a
-                href="https://wa.me/593999739534?text=Hola%20Undercodeec%2C%20me%20gustar%C3%ADa%20obtener%20informaci%C3%B3n%20sobre%20sus%20servicios."
+                href="https://wa.me/593999739534?text=Hola%20Undercode%2C%20me%20gustar%C3%ADa%20obtener%20informaci%C3%B3n%20sobre%20sus%20servicios."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn rounded-pill bg-white border-1 border-white text-dark sm-butn me-2"
@@ -192,7 +192,7 @@ const Footer = ({ noWave }) => {
                 <small className="small">
                   © 2025{' '}
                   <a href="/politicas-playconsole" className="fw-bold text-decoration-underline">
-                    Undercodeec
+                    Undercode
                   </a>
                   . Todos los derechos reservados y diseñados por nosotros.
                 </small>

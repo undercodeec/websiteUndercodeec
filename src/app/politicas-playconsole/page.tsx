@@ -17,7 +17,7 @@ export default function PoliticasPlayConsolePage() {
         <PrimaryHeader />
         <main className="politica-playconsole">
           <PrimaryPageHero
-            label="Políticas de privacidad y contenido de Undercodeec"
+            label="Políticas de privacidad y contenido de Undercode"
             lines={["Privacidad", "clara para", "cada producto"]}
             topMeta="Legal / Datos / Transparencia"
             summary="Conoce cómo protegemos la información, administramos nuestros servicios digitales y establecemos condiciones claras para cada experiencia."

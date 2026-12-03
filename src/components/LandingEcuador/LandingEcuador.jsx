@@ -231,7 +231,7 @@ const webPageJsonLd = {
     "@type": "WebSite",
     "@id": "https://undercodeec.com/#website",
     url: "https://undercodeec.com",
-    name: "Undercodeec",
+    name: "Undercode",
   },
   about: { "@id": "https://undercodeec.com/ec/#web-development-service" },
 };

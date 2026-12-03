@@ -271,7 +271,7 @@ const PoliticaContenido = () => {
             <div className="politica-container">
                 <div className="politica-content">
                     <div className="politica-document-header">
-                        <p>Documento vigente / Undercodeec</p>
+                        <p>Documento vigente / Undercode</p>
                         <h2>{selectedData.titulo}</h2>
                     </div>
 

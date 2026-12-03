@@ -5501,7 +5501,7 @@ const AffiliationSection = () => {
           {/* COLUMNA IZQUIERDA - Agendar Reunión */}
           <div className="schedule-column animate-fadeRight" style={{ transitionDelay: '150ms' }}>
             <div className="schedule-card hover-lift">
-              <h2>Únase a Undercodeec</h2>
+              <h2>Únase a Undercode</h2>
               <p>Programa una visita guiada rápida de 15 minutos y uno de nuestros asesores te atenderá.</p>
               <img src="/landing-preview/img/img-call.png" alt="Visita Guiada" className="schedule-img" />
               <button

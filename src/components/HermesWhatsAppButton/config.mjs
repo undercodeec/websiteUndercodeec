@@ -1,6 +1,6 @@
 const WHATSAPP_NUMBER = "593999739534";
 const WHATSAPP_MESSAGE =
-  "Hola, quisiera obtener información sobre los servicios de Undercodeec.";
+  "Hola, quisiera obtener información sobre los servicios de Undercode.";
 const HIDDEN_PATH_PREFIXES = ["/admin", "/contratos", "/undercodeec"];
 const REFERENCE_PATTERN = /^UC-[A-Z2-7]{22}$/;
 

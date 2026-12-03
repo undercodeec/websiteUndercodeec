@@ -320,7 +320,7 @@ export default function MobileAppsPrimaryContent() {
           <div className={styles.phoneFrame}>
             <Image
               src={screenshots[1]}
-              alt="Vista de una aplicación móvil desarrollada por Undercodeec"
+              alt="Vista de una aplicación móvil desarrollada por Undercode"
               width={620}
               height={1240}
               sizes="(max-width: 700px) 58vw, 23vw"

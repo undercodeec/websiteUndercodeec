@@ -48,7 +48,7 @@ const About = () => {
                   </h3>
                 </div>
                 <p className="color-666 animate-fadeUp" style={{ transitionDelay: '300ms' }}>
-                  En Undercodeec, la seguridad de tus datos y la privacidad de tu negocio son nuestra prioridad. Nuestras soluciones de software empresarial están diseñadas con estrictas medidas de seguridad — cifrado de datos, autenticación multifactor y cumplimiento de normativas — para garantizar que toda la información que maneja tu empresa esté protegida frente a amenazas externas y vulnerabilidades.
+                  En Undercode, la seguridad de tus datos y la privacidad de tu negocio son nuestra prioridad. Nuestras soluciones de software empresarial están diseñadas con estrictas medidas de seguridad — cifrado de datos, autenticación multifactor y cumplimiento de normativas — para garantizar que toda la información que maneja tu empresa esté protegida frente a amenazas externas y vulnerabilidades.
                 </p>
                 <div className="line-links d-flex flex-column align-items-start mt-30">
                   {securityFeatures.map((feature, index) => {

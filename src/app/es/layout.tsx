@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Diseño web España | Desarrollo web Madrid, Barcelona y Valencia | Undercodeec",
+  title: "Diseño web España | Desarrollo web Madrid, Barcelona y Valencia | Undercode",
   description:
     "Diseño web España para empresas: desarrollo web, ecommerce, apps, software a medida, SEO y Google Ads en Madrid, Barcelona y Valencia.",
   keywords: [
@@ -41,17 +41,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Diseño web España | Undercodeec",
+    title: "Diseño web España | Undercode",
     description:
       "Desarrollo web, ecommerce, apps, software a medida, SEO y Google Ads para empresas en España.",
     url: "https://undercodeec.com/es/",
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
   },
   twitter: {
     card: "summary",
-    title: "Diseño web España | Undercodeec",
+    title: "Diseño web España | Undercode",
     description:
       "Desarrollo web, ecommerce, apps, software y posicionamiento en Google para empresas en España.",
   },

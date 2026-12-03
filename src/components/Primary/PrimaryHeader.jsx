@@ -138,13 +138,13 @@ export default function PrimaryHeader() {
   };
 
   return (
-    <header className={styles.hud} aria-label="Cabecera de Undercodeec">
+    <header className={styles.hud} aria-label="Cabecera de Undercode">
       <div className={styles.frame}>
         <div className={styles.brandWrap}>
-          <Link href="/" className={styles.brand} aria-label="Undercodeec — Inicio">
+          <Link href="/" className={styles.brand} aria-label="Undercode — Inicio">
             <Image
               src="/assets/img/undercode-logo.png"
-              alt="Undercodeec"
+              alt="Undercode"
               width={56}
               height={56}
               priority

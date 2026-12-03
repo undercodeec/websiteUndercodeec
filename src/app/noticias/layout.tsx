@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercodeec.com";
 
 export const metadata: Metadata = {
-  title: "Noticias | Undercodeec",
-  description: "Próximamente publicaremos novedades y noticias relevantes de Undercodeec.",
+  title: "Noticias | Undercode",
+  description: "Próximamente publicaremos novedades y noticias relevantes de Undercode.",
   alternates: {
     canonical: `${SITE_URL}/noticias/`,
   },

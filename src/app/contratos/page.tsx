@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ContratosContent from "@/components/Contratos/ContratosContent";
 
 export const metadata: Metadata = {
-  title: "Marco Legal y Jurídico — Contratos de Desarrollo de Software | Undercodeec",
+  title: "Marco Legal y Jurídico — Contratos de Desarrollo de Software | Undercode",
   description:
     "Paquete de contratos y plantillas legales para la contratación de servicios de desarrollo de software. Términos, condiciones, NDA, SLA y directrices técnicas.",
   robots: {
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Marco Legal — Contratos de Software | Undercodeec",
+    title: "Marco Legal — Contratos de Software | Undercode",
     description:
       "Plantillas legales y directrices técnicas optimizadas para la contratación de servicios de desarrollo de software en entornos digitales.",
     url: "https://undercodeec.com/contratos/",
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
   },
 };

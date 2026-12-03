@@ -19,7 +19,7 @@ const channels = [
     index: "02",
     label: "WhatsApp",
     description: "Conversemos directamente sobre tu idea o necesidad.",
-    href: "https://wa.me/593999739534?text=Hola%20Undercodeec%2C%20quiero%20conversar%20sobre%20un%20proyecto.",
+    href: "https://wa.me/593999739534?text=Hola%20Undercode%2C%20quiero%20conversar%20sobre%20un%20proyecto.",
     event: "click_whatsapp",
     visual: "whatsapp",
     external: true,

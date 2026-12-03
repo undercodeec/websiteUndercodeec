@@ -12,14 +12,14 @@ import {
 test("builds the approved WhatsApp conversation URL", () => {
   assert.equal(
     buildHermesWhatsAppUrl(),
-    "https://wa.me/593999739534?text=Hola%2C%20quisiera%20obtener%20informaci%C3%B3n%20sobre%20los%20servicios%20de%20Undercodeec.",
+    "https://wa.me/593999739534?text=Hola%2C%20quisiera%20obtener%20informaci%C3%B3n%20sobre%20los%20servicios%20de%20Undercode.",
   );
 });
 
 test("adds only a valid opaque attribution reference to the WhatsApp message", () => {
   assert.equal(
     buildHermesWhatsAppUrl("UC-ABCDEFGHJKLMNPQRSTUVWX"),
-    "https://wa.me/593999739534?text=Hola%2C%20quisiera%20obtener%20informaci%C3%B3n%20sobre%20los%20servicios%20de%20Undercodeec.%20Referencia%3A%20UC-ABCDEFGHJKLMNPQRSTUVWX",
+    "https://wa.me/593999739534?text=Hola%2C%20quisiera%20obtener%20informaci%C3%B3n%20sobre%20los%20servicios%20de%20Undercode.%20Referencia%3A%20UC-ABCDEFGHJKLMNPQRSTUVWX",
   );
   assert.equal(buildHermesWhatsAppUrl("gclid-secret"), buildHermesWhatsAppUrl());
 });

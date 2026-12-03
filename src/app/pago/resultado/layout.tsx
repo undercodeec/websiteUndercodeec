@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Resultado del Pago | Undercodeec",
+  title: "Resultado del Pago | Undercode",
   description: "Página interna de resultado de pago. No indexable.",
   robots: {
     index: false,

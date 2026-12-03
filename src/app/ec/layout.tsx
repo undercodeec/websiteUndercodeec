@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title:
-    "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercodeec",
+    "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercode",
   description:
     "Diseñamos páginas web profesionales en Ecuador para empresas de Quito, Guayaquil y todo el país. Desarrollo web, ecommerce, apps, software y SEO.",
   keywords: [
@@ -40,11 +40,11 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title:
-      "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercodeec",
+      "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercode",
     description:
       "Páginas web profesionales para empresas de Quito, Guayaquil y Ecuador. Desarrollo web, ecommerce, apps, software y SEO.",
     url: "https://undercodeec.com/ec/",
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_EC",
     images: [
@@ -52,14 +52,14 @@ export const metadata: Metadata = {
         url: "https://undercodeec.com/assets/img/undercode-logo.png",
         width: 512,
         height: 512,
-        alt: "Undercodeec, diseño y desarrollo web en Ecuador",
+        alt: "Undercode, diseño y desarrollo web en Ecuador",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercodeec",
+      "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercode",
     description:
       "Páginas web profesionales para empresas de Quito, Guayaquil y Ecuador.",
     images: ["https://undercodeec.com/assets/img/undercode-logo.png"],

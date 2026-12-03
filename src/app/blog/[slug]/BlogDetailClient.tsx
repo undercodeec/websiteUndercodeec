@@ -44,7 +44,7 @@ export default function BlogDetailClient({ post }: { post?: BlogPostData }) {
                 lines={splitTitle(post.title)}
                 topMeta={`Blog / ${post.category} / ${post.date}`}
                 summary={post.excerpt}
-                bottomMeta={post.author?.name || "Equipo Undercodeec"}
+                bottomMeta={post.author?.name || "Equipo Undercode"}
                 titleId={`blog-${post.slug}-title`}
               />
               <BlogPost post={post} />

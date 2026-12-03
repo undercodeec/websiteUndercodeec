@@ -61,7 +61,7 @@ const Header = () => {
                   transition={{ duration: 0.6, delay: 0.4 }}
                   className="tw-text-lg md:tw-text-xl tw-leading-relaxed tw-max-w-2xl tw-text-gray-900"
                 >
-                  En Undercodeec nos especializamos en desarrollo de software a medida. Ofrecemos soluciones integrales y personalizadas — CRM, sistemas de inventarios, facturación electrónica, e-commerce y automatización de procesos — diseñadas para optimizar la eficiencia, productividad y crecimiento de tu negocio.
+                  En Undercode nos especializamos en desarrollo de software a medida. Ofrecemos soluciones integrales y personalizadas — CRM, sistemas de inventarios, facturación electrónica, e-commerce y automatización de procesos — diseñadas para optimizar la eficiencia, productividad y crecimiento de tu negocio.
                 </motion.p>
               </motion.div>
 

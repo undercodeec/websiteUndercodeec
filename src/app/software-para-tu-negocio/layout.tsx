@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercodeec.com";
 
 export const metadata: Metadata = {
-  title: "Software para tu Negocio | CRM, Inventarios y Facturación Electrónica - Undercodeec",
+  title: "Software para tu Negocio | CRM, Inventarios y Facturación Electrónica - Undercode",
   description:
     "Soluciones de software empresarial a medida. Sistemas CRM, control de inventarios, facturación electrónica, e-commerce y automatización de procesos para pequeñas y medianas empresas. Desarrollo de software personalizado con soporte técnico especializado.",
   keywords: [
@@ -43,11 +43,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Software para tu Negocio | Undercodeec",
+    title: "Software para tu Negocio | Undercode",
     description:
       "Soluciones de software a medida: CRM, inventarios, facturación electrónica y e-commerce. Impulsa la transformación digital de tu empresa.",
     url: `${SITE_URL}/software-para-tu-negocio/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Software empresarial a medida CRM, ERP, facturación electrónica - Undercodeec",
+        alt: "Software empresarial a medida CRM, ERP, facturación electrónica - Undercode",
       },
     ],
   },

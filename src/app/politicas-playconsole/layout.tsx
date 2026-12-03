@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercodeec.com";
 
 export const metadata: Metadata = {
-  title: "Política de Contenido Play Console | Undercodeec",
+  title: "Política de Contenido Play Console | Undercode",
   description:
-    "Política de contenido y privacidad aplicable a las aplicaciones móviles publicadas por Undercodeec en Google Play Console. Términos sobre datos, anuncios y conducta del usuario.",
+    "Política de contenido y privacidad aplicable a las aplicaciones móviles publicadas por Undercode en Google Play Console. Términos sobre datos, anuncios y conducta del usuario.",
   keywords: [
     "política de contenido play console",
     "política de privacidad apps undercodeec",
@@ -27,11 +27,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Política de Contenido Play Console | Undercodeec",
+    title: "Política de Contenido Play Console | Undercode",
     description:
-      "Política de contenido y privacidad de las aplicaciones móviles publicadas por Undercodeec en Google Play Console.",
+      "Política de contenido y privacidad de las aplicaciones móviles publicadas por Undercode en Google Play Console.",
     url: `${SITE_URL}/politicas-playconsole/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
   },

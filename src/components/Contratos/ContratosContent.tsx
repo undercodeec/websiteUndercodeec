@@ -448,7 +448,7 @@ export default function ContratosContent() {
 
       <footer className="contratos-footer">
         <p className="contratos-footer__text">
-          © {new Date().getFullYear()} <span className="contratos-footer__brand">Undercodeec</span> — Todos los derechos reservados.
+          © {new Date().getFullYear()} <span className="contratos-footer__brand">Undercode</span> — Todos los derechos reservados.
         </p>
         <Link href="/" className="contratos-footer__back">
           <ArrowLeftIcon /> Volver al inicio

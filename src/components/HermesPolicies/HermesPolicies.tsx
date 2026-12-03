@@ -46,7 +46,7 @@ export default function HermesPolicies({ type }: { type: "privacy" | "deletion" 
         <div className={styles.preferencesAction}><button type="button" onClick={openSettings}>Preferencias de cookies <span aria-hidden="true">&#8594;</span></button></div>
         <section className="politica-section" aria-label={title}>
           <div className="politica-container"><div className="politica-content">
-            <div className="politica-document-header"><p>Undercodeec / Hermes</p><h2>{title}</h2><Block text={intro} /></div>
+            <div className="politica-document-header"><p>Undercode / Hermes</p><h2>{title}</h2><Block text={intro} /></div>
             <nav className="politica-tags" aria-label="Índice del documento">{sections.map((section, index) => <a className="tag" key={section.title} href={`#seccion-${index + 1}`}>{section.title}</a>)}</nav>
             {sections.map((section, index) => <div key={section.title} id={`seccion-${index + 1}`} className={localStyles.section}><h2 className="politica-subtitle">{section.title}</h2>{section.blocks.map((block, i) => <Block key={i} text={block} />)}</div>)}
           </div></div>

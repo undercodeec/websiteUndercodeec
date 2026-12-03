@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Planes de Hosting con Dominio .com Incluido | Undercodeec",
+  title: "Planes de Hosting con Dominio .com Incluido | Undercode",
   description:
     "Contrata tu hosting profesional con dominio .com incluido desde $40/año. Planes Basic, Modern y Enterprise con correos corporativos, cPanel y soporte técnico en Ecuador.",
   keywords: [
@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Planes de Hosting con Dominio .com Incluido | Undercodeec",
+    title: "Planes de Hosting con Dominio .com Incluido | Undercode",
     description:
       "Hosting profesional con dominio .com incluido desde $40/año. Basic, Modern y Enterprise para tu negocio en Ecuador.",
     url: "https://undercodeec.com/hosting/",
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_EC",
   },

@@ -281,7 +281,7 @@ export default function EspanaPrimaryContent() {
           <AnimatedHeading id="espana-contact-title" className={styles.conversionTitle}>
             Hablemos de tu proyecto en España
           </AnimatedHeading>
-          <p className={styles.sectionIndex} data-espana-content-reveal>Undercodeec</p>
+          <p className={styles.sectionIndex} data-espana-content-reveal>Undercode</p>
         </header>
 
         <div className={styles.conversionGrid}>
@@ -294,7 +294,7 @@ export default function EspanaPrimaryContent() {
               <strong>Una propuesta adaptada al alcance real</strong>
             </p>
             <a className={styles.primaryAction} href="mailto:gerencia@undercodeec.com" data-espana-content-reveal>
-              <span>Escribir a Undercodeec</span><span aria-hidden="true">→</span>
+              <span>Escribir a Undercode</span><span aria-hidden="true">→</span>
             </a>
             <br />
             <a className={styles.primaryAction} href="https://wa.me/593999739534" data-espana-content-reveal>

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercodeec.com";
 
 export const metadata: Metadata = {
-  title: "Nuestra Trayectoria | Agencia Digital con Experiencia - Undercodeec",
+  title: "Nuestra Trayectoria | Agencia Digital con Experiencia - Undercode",
   description:
-    "Conoce a Undercodeec: agencia digital fundada en 2018 especializada en diseño y desarrollo web, aplicaciones móviles, software empresarial y posicionamiento SEO. Equipo, filosofía y casos de éxito.",
+    "Conoce a Undercode: agencia digital fundada en 2018 especializada en diseño y desarrollo web, aplicaciones móviles, software empresarial y posicionamiento SEO. Equipo, filosofía y casos de éxito.",
   keywords: [
     "sobre undercodeec",
     "agencia digital Ecuador",
@@ -32,11 +32,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Nuestra Trayectoria | Undercodeec",
+    title: "Nuestra Trayectoria | Undercode",
     description:
       "Agencia digital con experiencia en desarrollo web, apps móviles, software a medida y SEO. Conoce nuestra historia, equipo y filosofía.",
     url: `${SITE_URL}/nuestra-trayectoria/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Trayectoria de Undercodeec",
+        alt: "Trayectoria de Undercode",
       },
     ],
   },
@@ -69,7 +69,7 @@ const aboutPageJsonLd = {
   "@type": "AboutPage",
   "@id": `${SITE_URL}/nuestra-trayectoria/#aboutpage`,
   url: `${SITE_URL}/nuestra-trayectoria/`,
-  name: "Nuestra Trayectoria - Undercodeec",
+  name: "Nuestra Trayectoria - Undercode",
   inLanguage: "es",
   description:
     "Agencia digital fundada en 2018 especializada en desarrollo web, aplicaciones móviles, software empresarial y SEO.",

@@ -40,7 +40,7 @@ export const INITIAL_DATA: ContratoData = {
 };
 
 const PRESTADOR = {
-  nombre: "Undercodeec",
+  nombre: "Undercode",
   ruc: "---",
   email: "undercodeec@gmail.com",
   direccion: "---",
@@ -64,7 +64,7 @@ export default function ContratoPDF({ data }: Props) {
     <div className="contratos-pdf" id="contrato-pdf-render">
       {/* Header */}
       <div className="contratos-pdf__header">
-        <div className="contratos-pdf__logo">UNDERCODEEC</div>
+        <div className="contratos-pdf__logo">Undercode</div>
         <div className="contratos-pdf__doc-title">
           {isSimp
             ? "Contrato de Desarrollo de Software Simplificado"
@@ -299,7 +299,7 @@ export default function ContratoPDF({ data }: Props) {
       {/* Footer */}
       <div className="contratos-pdf__footer">
         <p className="contratos-pdf__footer-text">
-          © {new Date().getFullYear()} Undercodeec — Documento generado digitalmente. Todos los derechos reservados.
+          © {new Date().getFullYear()} Undercode — Documento generado digitalmente. Todos los derechos reservados.
         </p>
       </div>
     </div>
