@@ -7,11 +7,17 @@
         const script = document.createElement('script');
         script.src = '/landing-primary/js/auros-hero-particles.bundle.js?v=20261103-desktop-lite';
         script.onload = resolve;
-        script.onerror = reject;
+        script.onerror = () => {
+          script.remove();
+          reject(new Error('Hero particle bundle failed to load'));
+        };
         document.head.append(script);
       });
     }
-    return bundlePromise;
+    return bundlePromise.catch((error) => {
+      bundlePromise = undefined;
+      throw error;
+    });
   };
 
   const mount = (hero, clip = document.createElement('div')) => {
@@ -32,12 +38,13 @@
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mobileMedia = window.matchMedia('(max-width: 767px)');
-    const lowPowerDesktop = navigator.connection?.saveData ||
-      (navigator.deviceMemory && navigator.deviceMemory <= 4 && navigator.hardwareConcurrency <= 4);
+    const saveData = navigator.connection?.saveData;
+    const lowPowerDesktop = navigator.deviceMemory && navigator.deviceMemory <= 4 && navigator.hardwareConcurrency <= 4;
     let disposed = false;
     let experience;
     let gpuReady = false;
     let fallbackCleanup = () => {};
+    let gpuTimeout = 0;
     const syncGpuVisibility = () => {
       if (!gpuReady) return;
       const bounds = hero.getBoundingClientRect();
@@ -99,8 +106,9 @@
 
     let fallbackStarted = false;
     const startFallback = () => {
-      if (fallbackStarted) return;
+      if (fallbackStarted || disposed) return;
       fallbackStarted = true;
+      window.clearTimeout(gpuTimeout);
       experience?.dispose();
       experience = null;
       gpuReady = false;
@@ -113,16 +121,40 @@
       if (!context) return;
       host.append(canvas);
 
-      const count = 1400;
+      // Sample the same volumetric ball and palette as the original WebGPU scene.
+      // A smaller point budget keeps this renderer usable without WebGPU.
+      const count = lowPowerDesktop ? 2600 : 5200;
+      const palette = primaryHero
+        ? ['1, 38, 36', '1, 83, 79', '0, 168, 161', '147, 230, 226']
+        : ['93, 40, 121', '166, 88, 135', '130, 62, 157', '203, 151, 209'];
+      // The WebGPU material renders numbered particles. Cache the same glyphs
+      // in a tiny atlas rather than issuing thousands of fillText calls/frame.
+      const glyphSize = 16;
+      const glyphs = document.createElement('canvas');
+      glyphs.width = glyphSize * 10;
+      glyphs.height = glyphSize * palette.length;
+      const glyphContext = glyphs.getContext('2d');
+      if (glyphContext) {
+        glyphContext.textAlign = 'center';
+        glyphContext.textBaseline = 'middle';
+        glyphContext.font = '11px sans-serif';
+        palette.forEach((color, row) => {
+          glyphContext.fillStyle = `rgb(${color})`;
+          for (let digit = 0; digit < 10; digit += 1) {
+            glyphContext.fillText(digit, digit * glyphSize + glyphSize / 2, row * glyphSize + glyphSize / 2);
+          }
+        });
+      }
       const goldenAngle = Math.PI * (3 - Math.sqrt(5));
       const particles = Array.from({ length: count }, (_, index) => {
         const y = 1 - 2 * (index + 0.5) / count;
         const radius = Math.sqrt(1 - y * y);
         const angle = index * goldenAngle;
+        const volume = Math.cbrt(((index * 7919) % count + 0.5) / count);
         return {
-          x: Math.cos(angle) * radius,
-          y,
-          z: Math.sin(angle) * radius,
+          x: Math.cos(angle) * radius * volume,
+          y: y * volume,
+          z: Math.sin(angle) * radius * volume,
           offsetX: 0,
           offsetY: 0,
           velocityX: 0,
@@ -138,6 +170,8 @@
       let frame = 0;
       let visible = true;
       let lastFrame = 0;
+      let particleStep = 1;
+      let slowFrames = 0;
 
       const resize = () => {
         width = host.clientWidth;
@@ -152,18 +186,19 @@
       const draw = (now) => {
         frame = 0;
         if (!visible || document.hidden || !width || !height) return;
-        if (!reducedMotion && now - lastFrame < 42) {
+        if (!reducedMotion && now - lastFrame < 1000 / 30) {
           frame = requestAnimationFrame(draw);
           return;
         }
         lastFrame = now;
+        const paintStart = performance.now();
         context.clearRect(0, 0, width, height);
         const rotation = reducedMotion ? 0 : now * 0.00012;
         const cos = Math.cos(rotation);
         const sin = Math.sin(rotation);
         const mobile = width < 768;
         const centerX = width * (primaryHero && mobile && !rootLanding ? 0.74 : 0.5);
-        const centerY = height * (mobile ? (rootLanding ? 0.55 : 0.38) : 0.46);
+        const centerY = height * (mobile ? (rootLanding ? 0.55 : 0.38) : 0.39);
         const sphereRadius = primaryHero && mobile
           ? rootLanding
             ? Math.min(width * 0.48, height * 0.22)
@@ -173,10 +208,8 @@
         const exitEnd = mobile ? 0.95 : 0.98;
         const expansion = smoothstep(exitStart, exitEnd, scrollProgress);
         const spread = 1 + expansion * 1.4;
-        const nearColor = primaryHero ? '1, 83, 79' : '93, 40, 121';
-        const farColor = primaryHero ? '147, 230, 226' : '166, 88, 135';
-
-        for (const particle of particles) {
+        for (let index = 0; index < particles.length; index += particleStep) {
+          const particle = particles[index];
           const rotatedX = particle.x * cos - particle.z * sin;
           const rotatedZ = particle.x * sin + particle.z * cos;
           const depth = (rotatedZ + 1) / 2;
@@ -197,11 +230,23 @@
           particle.offsetX += particle.velocityX;
           particle.offsetY += particle.velocityY;
 
-          context.fillStyle = depth > 0.52
-            ? `rgba(${nearColor}, ${0.35 + depth * 0.55})`
-            : `rgba(${farColor}, ${0.2 + depth * 0.45})`;
-          const size = (0.65 + depth * 1.25) * (1 + expansion * 1.1);
-          context.fillRect(targetX + particle.offsetX, targetY + particle.offsetY, size, size);
+          const size = (5 + depth * 4) * (1 + expansion * 1.1);
+          context.globalAlpha = 0.42 + depth * 0.48;
+          if (glyphContext) {
+            context.drawImage(glyphs, (Math.floor(((index * 7919) % count) / count * 10)) * glyphSize,
+              Math.floor(index / count * 4) * glyphSize, glyphSize, glyphSize,
+              targetX + particle.offsetX, targetY + particle.offsetY, size, size);
+          } else {
+            context.fillStyle = `rgb(${palette[Math.floor(index / count * 4)]})`;
+            context.fillRect(targetX + particle.offsetX, targetY + particle.offsetY, size / 3, size / 3);
+          }
+        }
+        context.globalAlpha = 1;
+        // Keep the same moving glyphs, but sample fewer when painting is slow.
+        slowFrames = performance.now() - paintStart > 28 ? slowFrames + 1 : 0;
+        if (slowFrames >= 6 && particleStep < 3) {
+          particleStep += 1;
+          slowFrames = 0;
         }
         clip.classList.add('hero-particles-canvas-ready');
         if (!reducedMotion) frame = requestAnimationFrame(draw);
@@ -216,7 +261,7 @@
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       hero.addEventListener('pointerleave', onPointerLeave);
       window.addEventListener('resize', resize, { passive: true });
-      const observer = new IntersectionObserver(([entry]) => {
+      const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
       });
@@ -229,12 +274,12 @@
         }
       };
       document.addEventListener('visibilitychange', onVisibilityChange);
-      observer.observe(hero);
+      observer?.observe(hero);
       resize();
       frame = requestAnimationFrame(draw);
       fallbackCleanup = () => {
         cancelAnimationFrame(frame);
-        observer.disconnect();
+        observer?.disconnect();
         document.removeEventListener('visibilitychange', onVisibilityChange);
         window.removeEventListener('pointermove', onPointerMove);
         hero.removeEventListener('pointerleave', onPointerLeave);
@@ -251,16 +296,16 @@
       const scene = experience?.particles;
       if (!scene?.particles || !scene.renderer) return;
 
-      // The imported engine defaults to 40,960 simulated particles at up to 2x DPR.
-      scene.particles.parameters.particleCount = 16384;
+      // Keep the original WebGPU animation on capable low-end devices, at a lower cost.
+      scene.particles.parameters.particleCount = lowPowerDesktop ? 8192 : 16384;
       scene.particles.parameters.simulationSpeed = 1.5;
       scene.particles.updateParticleCount();
-      scene.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      scene.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPowerDesktop ? 1 : 1.25));
       scene.resize(host.clientWidth, host.clientHeight);
 
       const originalUpdate = scene.update;
       let lastUpdate = 0;
-      const frameInterval = 1000 / 40;
+      const frameInterval = 1000 / (lowPowerDesktop ? 30 : 40);
       scene.update = () => {
         const now = performance.now();
         if (lastUpdate && now - lastUpdate < frameInterval) return;
@@ -273,10 +318,13 @@
 
     if (reducedMotion) {
       clip.classList.add('hero-particles-static');
-    } else if (lowPowerDesktop) {
-      // Low power desktops use the 2D scene without downloading the WebGPU bundle.
+    } else if (saveData) {
+      // Respect the data-saving request without downloading the large GPU bundle.
       startFallback();
     } else {
+      // Some drivers never settle adapter creation or the engine's ready callback.
+      // Keep the lightweight 2D renderer available in that case.
+      gpuTimeout = window.setTimeout(startFallback, 8000);
       Promise.resolve()
         .then(() => navigator.gpu?.requestAdapter())
         .then((adapter) => {
@@ -290,6 +338,7 @@
             host,
             () => {
               if (disposed || fallbackStarted) return;
+              window.clearTimeout(gpuTimeout);
               gpuReady = true;
               clip.classList.add('hero-particles-canvas-ready');
               tuneDesktopGpu();
@@ -306,6 +355,7 @@
     const disposeMount = () => {
       if (disposed) return;
       disposed = true;
+      window.clearTimeout(gpuTimeout);
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('resize', updateScrollTarget);
@@ -345,18 +395,28 @@
       hero.prepend(grid);
     }
 
-    let mounted = false;
+    let started = false;
+    let dispose = () => {};
+    const mobileMedia = window.matchMedia('(max-width: 767px)');
+    const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
     let observer;
     const start = () => {
-      if (mounted) return;
-      mounted = true;
+      if (started) return;
+      started = true;
       observer?.disconnect();
       window.removeEventListener('homePreloaderDone', start);
+      const onViewportChange = () => {
+        dispose();
+        dispose = () => {};
+        if (!mobileMedia.matches && !reducedMedia.matches) dispose = mount(hero);
+      };
+      mobileMedia.addEventListener('change', onViewportChange);
+      reducedMedia.addEventListener('change', onViewportChange);
       window.requestAnimationFrame(() => {
         if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(() => mount(hero), { timeout: 1500 });
+          window.requestIdleCallback(onViewportChange, { timeout: 1500 });
         } else {
-          window.setTimeout(() => mount(hero), 250);
+          window.setTimeout(onViewportChange, 250);
         }
       });
     };

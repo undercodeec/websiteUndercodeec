@@ -111,6 +111,12 @@ html.dark .mobile-hero-grid {
 
 @media (min-width: 768px) {
   .mobile-hero-grid { opacity: .75; }
+  :is([data-page="home"], [data-primary-page]) .hero-particles-canvas-ready ~ .mobile-hero-grid {
+    opacity: .18;
+  }
+  :is([data-page="home"], [data-primary-page]) .hero-particles-canvas-ready ~ .mobile-hero-grid .mobile-hero-grid__layer {
+    animation: none;
+  }
 }
 
 @media (pointer: coarse) {

@@ -1426,6 +1426,14 @@ body [data-page="home"] [home-hero] .hh-text-block.is--scroll .char {
   }
 }
 
+@media (min-width: 768px) and (max-width: 991px) {
+  /* The tablet title is overlaid; keep its caption below its last line. */
+  [home-hero] .hh-text-block.is--scroll {
+    position: relative;
+    top: clamp(6.25rem, calc(27vw - 107px), 10rem);
+  }
+}
+
 @media (max-width: 767px) {
   html,
   body,

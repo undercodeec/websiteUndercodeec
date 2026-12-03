@@ -24,11 +24,11 @@ test('the root landing references the current hero assets', async () => {
     readFile('public/landing-primary/index.html', 'utf8'),
     readFile('src/components/HeroParticles/HeroParticles.jsx', 'utf8'),
   ]);
-  assert.match(html, /demo-local\.css\?v=20261103-mobile-grid/);
-  assert.match(html, /hero-particles\.css\?v=20261103-grid-all-heroes/);
-  assert.match(html, /home-hero-particles\.js\?v=20261103-mobile-grid/);
+  assert.match(html, /demo-local\.css\?v=20261202-tablet-caption/);
+  assert.match(html, /hero-particles\.css\?v=20261202-particle-fidelity/);
+  assert.match(html, /home-hero-particles\.js\?v=20261202-particle-fidelity/);
   assert.match(html, /consent-attribution\.js\?v=20261109-consent-layer/);
-  assert.match(component, /home-hero-particles\.js\?v=20261103-mobile-grid/);
+  assert.match(component, /home-hero-particles\.js\?v=20261202-particle-fidelity/);
 });
 
 test('the mobile privacy panel fits inside its declared viewport width', async () => {

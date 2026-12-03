@@ -103,6 +103,7 @@ test("desktop WebGPU scene limits particles, resolution and updates", async () =
     addEventListener() {}, removeEventListener() {},
     requestAnimationFrame: () => 1,
     cancelAnimationFrame() {},
+    setTimeout: () => 1, clearTimeout() {},
     performance: { now: () => now },
   };
   scope.window = scope;
@@ -118,6 +119,38 @@ test("desktop WebGPU scene limits particles, resolution and updates", async () =
     scene.update();
   }
   assert.ok(updates >= 39 && updates <= 41, `expected about 40 updates, received ${updates}`);
+  dispose();
+});
+
+test("low-memory laptop keeps the original WebGPU renderer at a smaller budget", async () => {
+  const source = await readFile("public/landing-primary/js/home-hero-particles.js", "utf8");
+  const scene = {
+    particles: { parameters: {}, updateParticleCount() {} },
+    renderer: { setPixelRatio(value) { this.ratio = value; } },
+    cameras: { main: { position: {} } },
+    resize() {}, render() {}, update() {},
+  };
+  const host = { clientWidth: 900, clientHeight: 700, replaceChildren() {} };
+  const clip = { dataset: {}, isConnected: true, classList: { add() {}, remove() {} }, style: { setProperty() {} }, querySelector: () => host, setAttribute() {} };
+  const hero = { closest: () => null, getBoundingClientRect: () => ({ top: 0, bottom: 700, height: 700 }) };
+  let adapterRequests = 0;
+  const scope = {
+    document: { readyState: "loading", hidden: false, addEventListener() {}, removeEventListener() {} },
+    navigator: { deviceMemory: 4, hardwareConcurrency: 4, gpu: { async requestAdapter() { adapterRequests++; return {}; } } },
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    __createHeroParticleExperience(_host, onReady) { queueMicrotask(onReady); return { particles: scene, dispose() {} }; },
+    innerWidth: 900, innerHeight: 700, devicePixelRatio: 2,
+    addEventListener() {}, removeEventListener() {},
+    requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+    setTimeout: () => 1, clearTimeout() {}, performance: { now: () => 100 },
+  };
+  scope.window = scope;
+  runInNewContext(source, scope);
+  const dispose = scope.mountHeroParticles(hero, clip);
+  await new Promise(setImmediate);
+  assert.equal(adapterRequests, 1);
+  assert.equal(scene.particles.parameters.particleCount, 8192);
+  assert.equal(scene.renderer.ratio, 1);
   dispose();
 });
 
