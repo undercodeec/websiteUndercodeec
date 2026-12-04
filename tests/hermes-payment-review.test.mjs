@@ -34,10 +34,15 @@ test('payment form is cleared synchronously when switching conversations', () =>
   assert.match(selection, /if \(id === selectedIdRef\.current\) return/);
 });
 
+test('query-only Inbox navigation updates the selected conversation', () => {
+  const inbox = source('../src/app/admin/crm/inbox/page.jsx');
+  assert.match(inbox, /setSelectedId\(initialConversationId\);\s*setPriorityOnly\(initialPriority\);\s*}, \[initialConversationId, initialPriority, setSelectedId\]/);
+});
+
 test('all payment decision errors reload state, including ambiguous timeouts', () => {
   const inbox = source('../src/app/admin/crm/inbox/page.jsx');
   const decision = inbox.slice(inbox.indexOf('const decidePayment ='), inbox.indexOf('const takeHandoff ='));
-  const failure = decision.slice(decision.indexOf('} catch (requestError)'));
+  const failure = decision.slice(decision.indexOf('} catch {'));
   assert.match(failure, /selectedIdRef\.current === conversationId \? loadConversation\(conversationId, true\)/);
   assert.match(failure, /loadConversations\(true\)/);
   assert.doesNotMatch(failure, /requestError\?\.status === 409/);

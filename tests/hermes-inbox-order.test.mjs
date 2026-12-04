@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { createPaymentMutationLocks } from '../src/lib/hermes/payment-mutation-lock.mjs';
 import {
   conversationActivityAt,
   createInboxRequestGuard,
@@ -30,6 +31,9 @@ function inboxHarness(api, environment = {}) {
   const records = [];
   let cursor = 0;
   let snapshot;
+  let query = '';
+  let pendingEffects = [];
+  const storage = new Map();
   const next = () => records[cursor++] ||= {};
   const equal = (a, b) => a && b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
   const hooks = {
@@ -47,7 +51,13 @@ function inboxHarness(api, environment = {}) {
       if (!equal(r.deps, deps)) { r.fn = fn; r.deps = deps; }
       return r.fn;
     },
-    useEffect() {}, // Requests are explicitly driven below, no wall-clock polling.
+    useEffect(fn, deps) {
+      const r = next();
+      if (!equal(r.deps, deps)) {
+        r.deps = deps;
+        if (String(fn).includes('setSelectedId(initialConversationId)')) pendingEffects.push(fn);
+      }
+    }, // Only query synchronization runs; requests are explicitly driven below.
     useDeferredValue(value) { return value; },
   };
   const source = readFileSync(new URL('../src/app/admin/crm/inbox/page.jsx', import.meta.url), 'utf8')
@@ -57,7 +67,7 @@ function inboxHarness(api, environment = {}) {
         detailLoading, loadingOlder, listError, listLoading, conversations, listMeta,
         conversationPage, statusFilter, originFilter, priorityOnly, deferredSearch, toast,
         reply, sending, setReply, sendReply, selectedProofId, setSelectedProofId, selectPaymentProof,
-        setPaymentReference, setPaymentNote, decidePayment, paymentLocksRef,
+        setPaymentReference, setPaymentNote, decidePayment, startPaymentReview, paymentLocksRef,
         setSelectedId, setStatusFilter, setOriginFilter, setPriorityOnly, setSearch,
          setConversationPage, loadConversations, loadConversation, loadOlderMessages,
          closeContext, contextPanelRef, contextToggleRef, chatPanelRef, inboxListRef });
@@ -68,22 +78,25 @@ function inboxHarness(api, environment = {}) {
   const exports = {};
   const deps = {
     react: hooks,
-    'next/navigation': { useRouter: () => ({ replace() {} }), useSearchParams: () => new URLSearchParams() },
+    'next/navigation': { useRouter: () => ({ replace() {} }), useSearchParams: () => new URLSearchParams(query) },
     '@/lib/hermes/api': { hermesApi: api },
     '@/lib/hermes/inbox-order.mjs': { conversationActivityAt, createInboxRequestGuard, inboxPageWithinTotal, sortInboxConversations },
+    '@/lib/hermes/payment-mutation-lock.mjs': { createPaymentMutationLocks },
     '../_components/CrmSession': { useCrmSession: () => ({ user: { id: 'synthetic-operator' } }) },
     '../_components/format': { apiErrorMessage: (error) => error.message },
     '../_components/constants': { activeHandoff: (conversation) => conversation?.handoffs?.[0] },
     '@/lib/hermes/incidents.mjs': { presentHermesIncident: () => null },
   };
   vm.runInNewContext(compiled, {
-    exports, URLSearchParams, window: { setTimeout() {}, confirm: () => true }, ...environment,
+    exports, URLSearchParams, window: { setTimeout() {}, confirm: () => true, localStorage: {
+      getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: (key) => storage.delete(key),
+    } }, ...environment,
     __capture(value) { snapshot = value; return value; },
     require(name) { return deps[name] || {}; },
   });
-  const render = () => { cursor = 0; exports.default(); return snapshot; };
+  const render = () => { cursor = 0; exports.default(); const effects = pendingEffects; pendingEffects = []; effects.forEach((fn) => fn()); return snapshot; };
   render();
-  return { render, get state() { return snapshot; } };
+  return { render, setQuery(value) { query = value; }, get state() { return snapshot; } };
 }
 
 test('real Inbox focus callbacks reject stale selections, blur and changed focus before animation frame', () => {
@@ -127,7 +140,7 @@ test('real Inbox focus callbacks reject stale selections, blur and changed focus
   assert.equal(moved, 2, 'a replaced destination is not focused by an old request');
 });
 
-test('payment decisions stay locked after ambiguous failure until a successful fresh detail load', async () => {
+test('payment decisions stay locked after ambiguous failure even after a successful pending read', async () => {
   let failRefresh = false;
   let decisions = 0;
   const decision = deferred();
@@ -143,15 +156,45 @@ test('payment decisions stay locked after ambiguous failure until a successful f
   h.state.setPaymentReference('reference'); h.state.setSelectedProofId('p'); h.render();
   const pending = h.state.decidePayment('approve'); h.render();
   await h.state.loadConversation('a', true); h.render();
-  assert.equal(h.state.paymentLocksRef.current.has('a'), true, 'in-flight refresh cannot unlock a pending decision');
+  assert.equal(h.state.paymentLocksRef.current.locked('a'), true, 'in-flight refresh cannot unlock a pending decision');
   failRefresh = true;
   decision.reject(new Error('timeout')); await pending; h.render();
-  assert.equal(h.state.paymentLocksRef.current.has('a'), true);
+  assert.equal(h.state.paymentLocksRef.current.locked('a'), true);
   await h.state.decidePayment('approve');
   assert.equal(decisions, 1);
   failRefresh = false;
   await h.state.loadConversation('a', true); h.render();
-  assert.equal(h.state.paymentLocksRef.current.has('a'), false);
+  assert.equal(h.state.paymentLocksRef.current.locked('a'), true);
+  assert.equal(h.state.paymentLocksRef.current.resolve('a'), true);
+  assert.equal(h.state.paymentLocksRef.current.locked('a'), false);
+});
+
+test('query-only alert navigation switches the real Inbox selection and clears stale details', async () => {
+  const h = inboxHarness({ conversation: async (id) => ({ id }), messages: async () => ({ data: [] }),
+    transferByConversation: async () => null, feedbackForConversation: async () => null });
+  h.setQuery('conversationId=a'); h.render(); h.render();
+  await h.state.loadConversation('a'); h.render();
+  assert.equal(h.state.conversation.id, 'a');
+  h.setQuery('conversationId=b'); h.render(); h.render();
+  assert.equal(h.state.selectedId, 'b');
+  assert.equal(h.state.conversation, null);
+  await h.state.loadConversation('b'); h.render();
+  assert.equal(h.state.conversation.id, 'b');
+});
+
+test('start review synchronously excludes another start and a decision', async () => {
+  const start = deferred(); let starts = 0; let decisions = 0;
+  const h = inboxHarness({ conversation: async (id) => ({ id }), messages: async () => ({ data: [] }),
+    transferByConversation: async () => ({ id: 't', status: 'PROOF_RECEIVED', proofMessages: [{ messageId: 'p' }] }),
+    feedbackForConversation: async () => null,
+    startTransferReview: () => { starts++; return start.promise; }, approveTransfer: () => { decisions++; } });
+  h.state.setSelectedId('a'); h.render(); await h.state.loadConversation('a'); h.render();
+  h.state.setPaymentReference('ref'); h.state.setSelectedProofId('p'); h.render();
+  const first = h.state.startPaymentReview();
+  await h.state.startPaymentReview(); await h.state.decidePayment('approve');
+  assert.equal(starts, 1); assert.equal(decisions, 0);
+  start.reject(new Error('timeout')); await first; h.render();
+  assert.equal(h.state.paymentLocksRef.current.locked('a'), true);
 });
 
 test('proof selection clears on changed proof sets and conversation switches', async () => {
