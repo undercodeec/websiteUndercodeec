@@ -38,7 +38,7 @@ test('all payment decision errors reload state, including ambiguous timeouts', (
   const inbox = source('../src/app/admin/crm/inbox/page.jsx');
   const decision = inbox.slice(inbox.indexOf('const decidePayment ='), inbox.indexOf('const takeHandoff ='));
   const failure = decision.slice(decision.indexOf('} catch (requestError)'));
-  assert.match(failure, /isCurrent\(\) \? loadConversation\(conversationId, true\)/);
+  assert.match(failure, /selectedIdRef\.current === conversationId \? loadConversation\(conversationId, true\)/);
   assert.match(failure, /loadConversations\(true\)/);
   assert.doesNotMatch(failure, /requestError\?\.status === 409/);
   assert.match(decision, /selectionGenerationRef\.current === generation/);

@@ -154,6 +154,7 @@ export default function InboxPage() {
   const [paymentReference, setPaymentReference] = useState('');
   const [paymentNote, setPaymentNote] = useState('');
   const [selectedProofId, setSelectedProofId] = useState('');
+  const [, setPaymentLockVersion] = useState(0);
   const [messages, setMessages] = useState([]);
   const [feedbackResult, setFeedbackResult] = useState(null);
   const [feedbackError, setFeedbackError] = useState("");
@@ -227,6 +228,16 @@ export default function InboxPage() {
     return activateInboxContextModal({ panel: contextPanelRef.current, document, media, close: closeContext });
   }, [contextVisible, closeContext]);
   const messagesEndRef = useRef(null);
+  const selectedIdRef = useRef(selectedId);
+  const selectionGenerationRef = useRef(0);
+  const proofSetRef = useRef(null);
+  const paymentLocksRef = useRef(new Map());
+  const proofSelectionGeneration = selectionGenerationRef.current;
+  const proofSelectionSet = proofSetRef.current;
+  const selectPaymentProof = (messageId) => {
+    if (selectedIdRef.current === selectedId && selectionGenerationRef.current === proofSelectionGeneration &&
+      proofSetRef.current === proofSelectionSet) setSelectedProofId(messageId);
+  };
   const listRequestsRef = useRef(null);
   if (!listRequestsRef.current) listRequestsRef.current = createInboxRequestGuard();
   const detailRequestsRef = useRef(null);
@@ -251,6 +262,7 @@ export default function InboxPage() {
     setPaymentReference('');
     setPaymentNote('');
     setSelectedProofId('');
+    proofSetRef.current = null;
     setMessages([]);
     setReply("");
     setSending(false);
@@ -304,6 +316,9 @@ export default function InboxPage() {
     const requests = detailRequestsRef.current;
     const requestVersion = requests.next();
     const isCurrent = () => selectedIdRef.current === id && requests.isCurrent(requestVersion);
+    // Only a request started after the decision settled can unlock that decision.
+    const paymentLock = paymentLocksRef.current.get(id);
+    const canUnlockPayment = paymentLock?.settled === true;
     olderRequestsRef.current.invalidate();
     setLoadingOlder(false);
     if (!id) {
@@ -334,8 +349,13 @@ export default function InboxPage() {
       setLoadingOlder(false);
       setConversation(detail);
       setTransfer(payment);
-      setSelectedProofId((current) => payment?.proofMessages?.some((proof) => proof.messageId === current)
-        ? current : payment?.proofMessages?.at(-1)?.messageId || '');
+      const proofSet = JSON.stringify((payment?.proofMessages || []).map((proof) => proof.messageId).sort());
+      if (proofSetRef.current !== proofSet) setSelectedProofId('');
+      proofSetRef.current = proofSet;
+      if (canUnlockPayment && paymentLocksRef.current.get(id) === paymentLock) {
+        paymentLocksRef.current.delete(id);
+        setPaymentLockVersion((version) => version + 1);
+      }
       setMessages(history?.data || []);
       setFeedbackResult(feedback.value);
       setFeedbackError(feedback.error);
@@ -540,11 +560,17 @@ export default function InboxPage() {
   };
 
   const decidePayment = async (action) => {
-    if (!transfer || action === 'approve' && !paymentReference.trim()) return;
+    if (selectedId !== selectedIdRef.current || paymentLocksRef.current.has(selectedId) || actionLoading || !transfer ||
+      (action === 'approve' && (!paymentReference.trim() || !selectedProofId ||
+        !transfer.proofMessages?.some((proof) => proof.messageId === selectedProofId))) ||
+      (action === 'reject' && !paymentNote.trim())) return;
     if (!window.confirm(action === 'approve' ? '¿Confirmar que el comprobante corresponde al pago?' : '¿Rechazar este comprobante?')) return;
     const conversationId = selectedId;
     const generation = selectionGenerationRef.current;
     const isCurrent = () => selectedIdRef.current === conversationId && selectionGenerationRef.current === generation;
+    const paymentLock = { settled: false };
+    paymentLocksRef.current.set(conversationId, paymentLock);
+    setPaymentLockVersion((version) => version + 1);
     setActionLoading(true);
     try {
       if (action === 'approve') {
@@ -552,18 +578,19 @@ export default function InboxPage() {
         await hermesApi.approveTransfer(transfer.id, { expectedStatus: transfer.status,
           reviewedProofMessageId: messageId, contractReference: paymentReference.trim(), reviewNote: paymentNote.trim() });
       } else {
-        if (!paymentNote.trim()) throw new Error('Escribe el motivo del rechazo.');
         await hermesApi.rejectTransfer(transfer.id, { expectedStatus: transfer.status, reviewNote: paymentNote.trim() });
       }
-      await Promise.all([loadConversation(conversationId, true), loadConversations(true)]);
+      paymentLock.settled = true;
+      await Promise.all([selectedIdRef.current === conversationId ? loadConversation(conversationId, true) : Promise.resolve(), loadConversations(true)]);
       if (!isCurrent()) return;
       setToast({ tone: 'success', message: action === 'approve'
         ? 'Aprobación guardada. Verifica abajo si se envió el aviso al cliente.'
         : 'Rechazo guardado. Verifica abajo si se envió el aviso al cliente.' });
     } catch (requestError) {
+      paymentLock.settled = true;
       if (isCurrent()) setToast({ tone: 'error', message: apiErrorMessage(requestError, 'No se pudo guardar la decisión. Actualiza el estado antes de volver a intentar.') });
       // A timeout or network failure can occur after the server saved the decision.
-      await Promise.all([isCurrent() ? loadConversation(conversationId, true) : Promise.resolve(), loadConversations(true)]);
+      await Promise.all([selectedIdRef.current === conversationId ? loadConversation(conversationId, true) : Promise.resolve(), loadConversations(true)]);
     } finally { setActionLoading(false); }
   };
 
@@ -1070,7 +1097,7 @@ export default function InboxPage() {
                           <InboxMedia conversationId={selectedId} message={message} />}
                         {transfer?.proofMessages?.some((proof) => proof.messageId === message.id) &&
                           <label><input type="radio" name="payment-proof" checked={selectedProofId === message.id}
-                            onChange={() => setSelectedProofId(message.id)} /> Usar este comprobante para la decisión</label>}
+                            onChange={() => selectPaymentProof(message.id)} /> Usar este comprobante para la decisión</label>}
                         <time>{formatDate(message.createdAt)}</time>
                         {message.sender === "HERMES" && message.wamid && feedbackResult && (
                           <div className="crm-message-feedback">
@@ -1247,6 +1274,7 @@ export default function InboxPage() {
                 {transfer.proofMessages?.length > 0 && <p>{transfer.proofMessages.length} comprobante(s) en este chat. Revisa el último adjunto antes de decidir.</p>}
                 {['PROOF_RECEIVED', 'UNDER_REVIEW'].includes(transfer.status) && (
                   <div>
+                    {paymentLocksRef.current.has(selectedId) && <p role="alert">Actualiza la conversación para confirmar el estado de la transferencia antes de volver a decidir.</p>}
                     {transfer.status === 'PROOF_RECEIVED' && <button type="button" className="crm-button is-secondary" disabled={actionLoading} onClick={async () => {
                       try { await hermesApi.startTransferReview(transfer.id); await loadConversation(selectedId, true); }
                       catch (error) { setToast({ tone: 'error', message: apiErrorMessage(error, 'No se pudo iniciar la revisión.') }); }
@@ -1254,8 +1282,8 @@ export default function InboxPage() {
                     {user?.role === 'ADMIN' && <>
                       <label>Referencia de contrato<input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} maxLength={128} /></label>
                       <label>Nota o motivo de rechazo<textarea value={paymentNote} onChange={(event) => setPaymentNote(event.target.value)} maxLength={2000} /></label>
-                      <button type="button" className="crm-button is-primary" disabled={actionLoading || !paymentReference.trim() || !selectedProofId} onClick={() => decidePayment('approve')}>Aprobar pago</button>
-                      <button type="button" className="crm-button is-secondary" disabled={actionLoading || !paymentNote.trim()} onClick={() => decidePayment('reject')}>Rechazar</button>
+                      <button type="button" className="crm-button is-primary" disabled={actionLoading || paymentLocksRef.current.has(selectedId) || !paymentReference.trim() || !selectedProofId} onClick={() => decidePayment('approve')}>Aprobar pago</button>
+                      <button type="button" className="crm-button is-secondary" disabled={actionLoading || paymentLocksRef.current.has(selectedId) || !paymentNote.trim()} onClick={() => decidePayment('reject')}>Rechazar</button>
                     </>}
                   </div>
                 )}

@@ -56,7 +56,8 @@ function inboxHarness(api, environment = {}) {
       return __capture({ selectedId, conversation, messages, transfer, detailError,
         detailLoading, loadingOlder, listError, listLoading, conversations, listMeta,
         conversationPage, statusFilter, originFilter, priorityOnly, deferredSearch, toast,
-        reply, sending, setReply, sendReply,
+        reply, sending, setReply, sendReply, selectedProofId, setSelectedProofId, selectPaymentProof,
+        setPaymentReference, setPaymentNote, decidePayment, paymentLocksRef,
         setSelectedId, setStatusFilter, setOriginFilter, setPriorityOnly, setSearch,
          setConversationPage, loadConversations, loadConversation, loadOlderMessages,
          closeContext, contextPanelRef, contextToggleRef, chatPanelRef, inboxListRef });
@@ -76,7 +77,7 @@ function inboxHarness(api, environment = {}) {
     '@/lib/hermes/incidents.mjs': { presentHermesIncident: () => null },
   };
   vm.runInNewContext(compiled, {
-    exports, URLSearchParams, window: { setTimeout() {} }, ...environment,
+    exports, URLSearchParams, window: { setTimeout() {}, confirm: () => true }, ...environment,
     __capture(value) { snapshot = value; return value; },
     require(name) { return deps[name] || {}; },
   });
@@ -124,6 +125,56 @@ test('real Inbox focus callbacks reject stale selections, blur and changed focus
   h.state.contextToggleRef.current = { isConnected: true, focus() { moved++; } };
   frames.shift()();
   assert.equal(moved, 2, 'a replaced destination is not focused by an old request');
+});
+
+test('payment decisions stay locked after ambiguous failure until a successful fresh detail load', async () => {
+  let failRefresh = false;
+  let decisions = 0;
+  const decision = deferred();
+  const h = inboxHarness({
+    conversation: async (id) => { if (failRefresh) throw new Error('offline'); return { id }; },
+    messages: async () => ({ data: [] }), feedbackForConversation: async () => null,
+    transferByConversation: async () => ({ id: 't', status: 'PROOF_RECEIVED', proofMessages: [{ messageId: 'p' }] }),
+    conversations: async () => ({ data: [], totalPages: 1 }),
+    approveTransfer: () => { decisions++; return decision.promise; },
+  });
+  h.state.setSelectedId('a'); h.render(); await h.state.loadConversation('a'); h.render();
+  assert.equal(h.state.selectedProofId, '');
+  h.state.setPaymentReference('reference'); h.state.setSelectedProofId('p'); h.render();
+  const pending = h.state.decidePayment('approve'); h.render();
+  await h.state.loadConversation('a', true); h.render();
+  assert.equal(h.state.paymentLocksRef.current.has('a'), true, 'in-flight refresh cannot unlock a pending decision');
+  failRefresh = true;
+  decision.reject(new Error('timeout')); await pending; h.render();
+  assert.equal(h.state.paymentLocksRef.current.has('a'), true);
+  await h.state.decidePayment('approve');
+  assert.equal(decisions, 1);
+  failRefresh = false;
+  await h.state.loadConversation('a', true); h.render();
+  assert.equal(h.state.paymentLocksRef.current.has('a'), false);
+});
+
+test('proof selection clears on changed proof sets and conversation switches', async () => {
+  let proofs = ['p'];
+  const h = inboxHarness({
+    conversation: async (id) => ({ id }), messages: async () => ({ data: [] }),
+    feedbackForConversation: async () => null,
+    transferByConversation: async () => ({ proofMessages: proofs.map((messageId) => ({ messageId })) }),
+  });
+  h.state.setSelectedId('a'); h.render(); await h.state.loadConversation('a'); h.render();
+  assert.equal(h.state.selectedProofId, '');
+  h.state.setSelectedProofId('p'); h.render();
+  await h.state.loadConversation('a', true); h.render();
+  assert.equal(h.state.selectedProofId, 'p');
+  proofs = ['p', 'q'];
+  await h.state.loadConversation('a', true); h.render();
+  assert.equal(h.state.selectedProofId, '');
+  h.state.setSelectedProofId('p'); h.render();
+  const staleSelect = h.state.selectPaymentProof;
+  h.state.setSelectedId('b'); h.render(); await h.state.loadConversation('b'); h.render();
+  h.state.setSelectedId('a'); h.render(); await h.state.loadConversation('a'); h.render();
+  staleSelect('p'); h.render();
+  assert.equal(h.state.selectedProofId, '');
 });
 
 function deferred() {
