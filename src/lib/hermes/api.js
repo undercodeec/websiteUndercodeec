@@ -14,6 +14,7 @@ export const HERMES_DEADLINE_KEY = "hermesCrmExpiresAt";
 export const ADMIN_TOKEN_KEY = "adminToken";
 export const HERMES_SESSION_EXPIRED_EVENT = "hermes:session-expired";
 export const HERMES_CUSTOMER_MESSAGE_EVENT = "hermes:customer-message";
+export const HERMES_PAYMENT_REVIEW_EVENT = "hermes:payment-review";
 export const HERMES_CONVERSATION_READ_EVENT = "hermes:conversation-read";
 
 export function parseHermesDeadline(value) {

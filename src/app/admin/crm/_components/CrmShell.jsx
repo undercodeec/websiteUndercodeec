@@ -19,6 +19,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Rows3,
+  ShieldCheck,
   Tags,
   X,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
   HERMES_CONVERSATION_READ_EVENT,
   HERMES_CUSTOMER_MESSAGE_EVENT,
+  HERMES_PAYMENT_REVIEW_EVENT,
   hermesApi,
   subscribeHermesEvents,
 } from "@/lib/hermes/api";
@@ -69,6 +71,7 @@ export default function CrmShell({ children }) {
   const [notificationError, setNotificationError] = useState("");
   const [notificationPermission, setNotificationPermission] = useState("unsupported");
   const [recentCustomerMessages, setRecentCustomerMessages] = useState([]);
+  const [paymentReviews, setPaymentReviews] = useState([]);
   const [unreadMessageIds, setUnreadMessageIds] = useState([]);
   const [liveAlert, setLiveAlert] = useState(null);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
@@ -76,6 +79,7 @@ export default function CrmShell({ children }) {
   const previousPriorityIds = useRef(null);
   const previousConversationMessageIds = useRef(null);
   const receivedMessageIds = useRef(new Set());
+  const receivedProofIds = useRef(new Set());
 
   useEffect(() => {
     try {
@@ -141,6 +145,32 @@ export default function CrmShell({ children }) {
     }
   }, [normalizedPathname]);
 
+  const handlePaymentReview = useCallback((review) => {
+    const messageId = review?.proofMessageId;
+    if (!messageId || !review?.conversationId || receivedProofIds.current.has(messageId)) return;
+    receivedProofIds.current.add(messageId);
+    window.dispatchEvent(new CustomEvent(HERMES_PAYMENT_REVIEW_EVENT, { detail: review }));
+    setPaymentReviews((items) => [review, ...items.filter((item) => item.proofMessageId !== messageId)].slice(0, 12));
+    setLiveAlert({
+      messageId,
+      conversationId: review.conversationId,
+      contactName: "Comprobante por revisar",
+      content: "Abre el adjunto y valida el pago antes de aprobarlo.",
+      paymentReview: true,
+    });
+    if ("Notification" in window && window.Notification.permission === "granted") {
+      const notification = new window.Notification("Comprobante por revisar", {
+        body: "Se recibió un posible comprobante. Revisa el pago en el Inbox.",
+        tag: `hermes-payment-${messageId}`,
+      });
+      notification.onclick = () => {
+        window.focus();
+        window.location.assign(`/admin/crm/inbox?conversationId=${encodeURIComponent(review.conversationId)}`);
+        notification.close();
+      };
+    }
+  }, []);
+
   const loadNotifications = useCallback(async (showDesktopAlerts = false) => {
     if (!showDesktopAlerts) setNotificationLoading(true);
     setNotificationError("");
@@ -203,13 +233,17 @@ export default function CrmShell({ children }) {
 
     return subscribeHermesEvents(
       (event) => {
+        if (event.type === "payment_review_needed") {
+          handlePaymentReview(event.data);
+          return;
+        }
         if (event.type !== "customer_message" || !event.data?.messageId) return;
         handleCustomerMessage(event.data);
         void loadNotifications(true);
       },
       setRealtimeConnected,
     );
-  }, [handleCustomerMessage, loadNotifications, normalizedPathname, user]);
+  }, [handleCustomerMessage, handlePaymentReview, loadNotifications, normalizedPathname, user]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
@@ -260,6 +294,7 @@ export default function CrmShell({ children }) {
   };
 
   const markCustomerMessageRead = (messageId) => {
+    setPaymentReviews((items) => items.filter((review) => review.proofMessageId !== messageId));
     setUnreadMessageIds((ids) => ids.filter((id) => id !== messageId));
     setLiveAlert((message) =>
       message?.messageId === messageId ? null : message,
@@ -270,7 +305,7 @@ export default function CrmShell({ children }) {
 
   const current =
     NAV_ITEMS.find((item) => navIsActive(normalizedPathname, item)) || NAV_ITEMS[0];
-  const notificationBadgeTotal = notificationTotal + unreadMessageIds.length;
+  const notificationBadgeTotal = notificationTotal + unreadMessageIds.length + paymentReviews.length;
 
   return (
     <div className={`crm-root ${sidebarCollapsed ? "is-sidebar-collapsed" : ""}`}>
@@ -412,7 +447,7 @@ export default function CrmShell({ children }) {
                     <div className="crm-notification-empty">Consultando handoffs…</div>
                   ) : notificationError ? (
                     <div className="crm-notification-empty is-error">{notificationError}</div>
-                  ) : notificationItems.length === 0 && recentCustomerMessages.length === 0 ? (
+                  ) : notificationItems.length === 0 && recentCustomerMessages.length === 0 && paymentReviews.length === 0 ? (
                     <div className="crm-notification-empty">
                       <Bell size={21} />
                       <strong>Sin alertas pendientes</strong>
@@ -420,6 +455,21 @@ export default function CrmShell({ children }) {
                     </div>
                   ) : (
                     <>
+                      {paymentReviews.length > 0 && <div className="crm-notification-group-label">Comprobantes por revisar</div>}
+                      {paymentReviews.map((review) => (
+                        <Link
+                          key={review.proofMessageId}
+                          href={`/admin/crm/inbox?conversationId=${encodeURIComponent(review.conversationId)}`}
+                          className="crm-notification-item is-unread"
+                          onClick={() => { markCustomerMessageRead(review.proofMessageId); setNotificationsOpen(false); }}
+                        >
+                          <div className="crm-avatar"><ShieldCheck size={19} /></div>
+                          <div>
+                            <strong>Comprobante por revisar</strong>
+                            <span>Revisa el archivo antes de aprobar el pago.</span>
+                          </div>
+                        </Link>
+                      ))}
                       {recentCustomerMessages.length > 0 && (
                         <div className="crm-notification-group-label">Mensajes recientes</div>
                       )}
