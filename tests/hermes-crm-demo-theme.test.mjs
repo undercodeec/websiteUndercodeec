@@ -22,11 +22,11 @@ test("the light skin loads after CRM styles, without replacing the real shell", 
   assert.doesNotMatch(theme, /kommo\.com|data:image|\/DEMOS\//i);
 });
 
-test("desktop sidebar, stage colors and hidden inbox context keep their geometry", async () => {
+test("desktop sidebar, stage colors and three-pane inbox keep their geometry", async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
-    await page.setContent(`<div class="crm-root"><aside class="crm-sidebar"><nav class="crm-nav"><a class="crm-nav-entry is-active" href="/admin/crm">Resumen</a></nav></aside><main class="crm-main"><header class="crm-topbar"><div class="crm-topbar-context"><span>Hermes CRM</span><strong>Resumen</strong></div></header><div class="crm-content"><span class="crm-eyebrow">Operaciones</span><button class="crm-button is-primary">Actualizar</button><div class="crm-kanban"><section class="crm-kanban-column is-sky"></section><section class="crm-kanban-column is-red"></section></div><div class="crm-inbox is-desktop-context-hidden"><div class="crm-inbox-list"></div><div class="crm-chat-panel"></div><div class="crm-context-panel"></div></div></div></main></div>`);
+    await page.setContent(`<div class="crm-root"><aside class="crm-sidebar"><nav class="crm-nav"><a class="crm-nav-entry is-active" href="/admin/crm">Resumen</a></nav></aside><main class="crm-main"><header class="crm-topbar"><div class="crm-topbar-context"><span>Hermes CRM</span><strong>Resumen</strong></div></header><div class="crm-content"><span class="crm-eyebrow">Operaciones</span><button class="crm-button is-primary">Actualizar</button><div class="crm-kanban"><section class="crm-kanban-column is-sky"></section><section class="crm-kanban-column is-red"></section></div><div class="crm-inbox"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"></aside></div></div></main></div>`);
     await page.addStyleTag({ content: base });
     await page.addStyleTag({ content: theme });
     // The real app resets body margins; suppress in-flight CSS transitions in this detached fixture.
@@ -54,8 +54,8 @@ test("desktop sidebar, stage colors and hidden inbox context keep their geometry
     assert.equal(result.sidebarWidth, 240);
     assert.equal(result.active, "rgb(228, 237, 255)");
     assert.notEqual(result.stageColors[0], result.stageColors[1]);
-    assert.equal(result.inboxColumns, 2);
-    assert.equal(result.context, "none");
+    assert.equal(result.inboxColumns, 3);
+    assert.notEqual(result.context, "none");
     assert.equal(result.pageOverflow, false);
     assert.ok(contrast(result.eyebrow, result.canvas) >= 4.5);
     assert.ok(contrast(result.primaryText, result.primaryBackground) >= 4.5);
@@ -65,6 +65,35 @@ test("desktop sidebar, stage colors and hidden inbox context keep their geometry
       background: getComputedStyle(node).backgroundColor,
     }));
     assert.ok(contrast(hover.text, hover.background) >= 4.5);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("inbox context uses the real drawer state on tablet and mobile", async () => {
+  const inboxPage = await readFile(new URL("../src/app/admin/crm/inbox/page.jsx", import.meta.url), "utf8");
+  assert.match(inboxPage, /crm-inbox \$\{selectedId \? "has-selection" : ""\}/);
+  assert.match(inboxPage, /crm-context-panel\$\{contextVisible \? " is-open" : ""\}/);
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    for (const [width, expectedDisplay, expectedColumns] of [[1100, "grid", 2], [390, "block", null]]) {
+      const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
+      await page.setContent(`<div class="crm-root"><main class="crm-main"><div class="crm-content"><div class="crm-inbox has-selection"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside id="crm-inbox-context" class="crm-context-panel"></aside></div></div></main></div>`);
+      await page.addStyleTag({ content: base });
+      await page.addStyleTag({ content: theme });
+      await page.addStyleTag({ content: "body { margin: 0 } .crm-root *, .crm-root { transition: none !important; animation: none !important }" });
+      const inbox = page.locator(".crm-inbox");
+      const context = page.locator(".crm-context-panel");
+      assert.equal(await inbox.evaluate((el) => getComputedStyle(el).display), expectedDisplay);
+      if (expectedColumns !== null) assert.equal(await inbox.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length), expectedColumns);
+      assert.equal(await context.evaluate((el) => getComputedStyle(el).display), "none");
+      await context.evaluate((el) => el.classList.add("is-open"));
+      assert.equal(await context.evaluate((el) => getComputedStyle(el).display), "block");
+      assert.equal(await context.evaluate((el) => getComputedStyle(el).position), "absolute");
+      await context.evaluate((el) => el.classList.remove("is-open"));
+      assert.equal(await context.evaluate((el) => getComputedStyle(el).display), "none");
+      await page.close();
+    }
   } finally {
     await browser.close();
   }

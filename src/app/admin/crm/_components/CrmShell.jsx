@@ -41,7 +41,7 @@ const NAV_ITEMS = [
   { href: "/admin/crm/leads", label: "Pipeline", icon: Rows3 },
   { href: "/admin/crm/aprendizajes", label: "Aprendizajes", icon: Lightbulb, adminOnly: true },
   { href: "/admin/crm/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/admin/crm/campanas", label: "CampaÃ±as", icon: Send },
+  { href: "/admin/crm/campanas", label: "Campañas", icon: Send },
   { href: "/admin/crm/administracion", label: "Administración", icon: BriefcaseBusiness },
   { href: "/admin/crm/inbox", label: "WhatsApp Business", icon: SiWhatsapp, section: "Integraciones" },
   { label: "Facebook", icon: SiFacebook, unavailable: true },
