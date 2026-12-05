@@ -60,7 +60,7 @@ for (const withModule of [false, true]) test(`nine columns and accessible scroll
     await page.waitForFunction(() => document.querySelector('.crm-kanban').scrollLeft > 0);
     const firstStack = page.locator('.crm-kanban-stack').first();
     await firstStack.evaluate((stack) => { stack.scrollTop = 0; });
-    await firstStack.locator('a').first().focus();
+    await firstStack.focus();
     await page.keyboard.press('PageDown');
     await page.waitForFunction(() => document.querySelector('.crm-kanban-stack').scrollTop > 0);
     await page.setViewportSize({ width: 390, height: 844 });

@@ -27,6 +27,7 @@ test('empty and filtered results retain the board, feedback and filter controls'
 
 test('keyboard, drag, stage permissions and request states remain available', () => {
   assert.match(page, /aria-label="Pipeline Kanban" tabIndex=\{0\}/);
+  assert.match(page, /role="region"\s+aria-label=\{`Leads en \$\{STAGE_META\[stage\]\.label\}`\}\s+tabIndex=\{0\}/);
   assert.match(page, /canMoveLeadStage\(lead, stage\)/);
   assert.match(page, /onDragOver=/);
   assert.match(page, /canMoveLeadStage\(leads\.find\(\(lead\) => lead\.id === draggedId\), stage\) \? <div className="crm-kanban-empty">Suelta un lead aquí/);
