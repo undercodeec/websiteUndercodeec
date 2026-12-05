@@ -103,7 +103,9 @@ test("context lead link has sufficient contrast against its effective panel back
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
-    await page.setContent(`<div class="crm-root"><main class="crm-main"><div class="crm-content"><div class="crm-inbox"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"><div class="crm-context-lead"><a href="#lead">Ver lead</a></div><a class="other-link" href="#other" style="color: var(--crm-brand)">Otro enlace</a></aside></div></div></main></div>`);
+    // Disable transitions before either stylesheet is injected: otherwise the
+    // browser may sample the link's initial UA blue mid-transition.
+    await page.setContent(`<style>.crm-root, .crm-root * { transition: none !important; animation: none !important }</style><div class="crm-root"><main class="crm-main"><div class="crm-content"><div class="crm-inbox"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"><div class="crm-context-lead"><a href="#lead">Ver lead</a></div><a class="other-link" href="#other" style="color: var(--crm-brand)">Otro enlace</a></aside></div></div></main></div>`);
     await page.addStyleTag({ content: base });
     await page.addStyleTag({ content: theme });
     const link = page.locator(".crm-context-lead > a");
