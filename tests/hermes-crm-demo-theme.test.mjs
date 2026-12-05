@@ -99,6 +99,30 @@ test("inbox context uses the real drawer state on tablet and mobile", async () =
   }
 });
 
+test("context lead link has sufficient contrast against its effective panel background", async () => {
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
+    await page.setContent(`<div class="crm-root"><main class="crm-main"><div class="crm-content"><div class="crm-inbox"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"><div class="crm-context-lead"><a href="#lead">Ver lead</a></div><a class="other-link" href="#other" style="color: var(--crm-brand)">Otro enlace</a></aside></div></div></main></div>`);
+    await page.addStyleTag({ content: base });
+    await page.addStyleTag({ content: theme });
+    const link = page.locator(".crm-context-lead > a");
+    const colors = await link.evaluate((el) => {
+      let ancestor = el.parentElement;
+      while (ancestor && getComputedStyle(ancestor).backgroundColor === "rgba(0, 0, 0, 0)") ancestor = ancestor.parentElement;
+      return { foreground: getComputedStyle(el).color, background: getComputedStyle(ancestor).backgroundColor };
+    });
+    assert.equal(colors.foreground, "rgb(35, 91, 197)");
+    assert.equal(colors.background, "rgb(247, 247, 247)");
+    assert.ok(contrast(colors.foreground, colors.background) >= 4.5);
+    assert.equal(await page.locator(".other-link").evaluate((el) => getComputedStyle(el).color), "rgb(54, 111, 229)");
+    await link.hover();
+    assert.equal(await link.evaluate((el) => getComputedStyle(el).color), colors.foreground);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("the mobile rail remains usable and the login is not themed", async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {

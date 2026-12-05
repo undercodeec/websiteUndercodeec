@@ -176,6 +176,7 @@
 .crm-root .crm-message.is-human { border-color: #bde5d1; background: #e9f8f0; }
 .crm-root .crm-message-sender { color: #336bbe; }
 .crm-root .crm-context-panel { background: #f7f7f7; }
+.crm-root .crm-context-lead > a { color: #235bc5; }
 .crm-root .crm-context-summary { color: #3567af; background: #eaf2ff; }
 .crm-root .crm-context-panel:focus-visible { outline-color: #366fe5; }
 .crm-root .crm-notification-panel { border-radius: 5px; background: #fff; backdrop-filter: none; }
