@@ -6,6 +6,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -36,7 +37,6 @@ import {
   relativeDate,
 } from "../_components/format";
 import {
-  EmptyState,
   ErrorState,
   LoadingState,
   PageHeader,
@@ -71,15 +71,27 @@ export default function LeadsPipelinePage() {
   const deferredSearch = useDeferredValue(search.trim());
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState("");
   const [draggedId, setDraggedId] = useState("");
   const [dragOverStage, setDragOverStage] = useState("");
   const [toast, setToast] = useState(null);
+  const requestSequence = useRef(0);
+  const mutationInFlight = useRef(false);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const loadLeads = useCallback(
     async (refresh = false) => {
+      // The mutation reloads the latest filters when it settles.
+      if (mutationInFlight.current) return;
+      const requestId = ++requestSequence.current;
       if (refresh) {
         setRefreshing(true);
       } else {
@@ -98,11 +110,15 @@ export default function LeadsPipelinePage() {
           from: periodStart(filters.period),
           origin: filters.origin,
         });
+        if (requestId !== requestSequence.current) return;
         setLeads(result?.data || []);
         setTotal(result?.total || 0);
+        setHasLoaded(true);
       } catch (requestError) {
+        if (requestId !== requestSequence.current) return;
         setError(apiErrorMessage(requestError, "No se pudieron cargar los leads."));
       } finally {
+        if (requestId !== requestSequence.current) return;
         setLoading(false);
         setRefreshing(false);
       }
@@ -110,11 +126,17 @@ export default function LeadsPipelinePage() {
     [deferredSearch, filters, page],
   );
 
+  const loadLeadsRef = useRef(loadLeads);
+  loadLeadsRef.current = loadLeads;
+
   useEffect(() => { setPage(1); }, [deferredSearch, filters]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => loadLeads(), 120);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      requestSequence.current += 1;
+    };
   }, [loadLeads]);
 
   const leadsByStage = useMemo(() => {
@@ -126,7 +148,7 @@ export default function LeadsPipelinePage() {
   const changeStage = useCallback(
     async (leadId, nextStage) => {
       const current = leads.find((lead) => lead.id === leadId);
-      if (!current || current.stage === nextStage || updatingId) return;
+      if (!current || current.stage === nextStage || updatingId || mutationInFlight.current) return;
       if (!canMoveLeadStage(current, nextStage)) {
         setToast({ tone: 'error', message: 'Este cambio de etapa no está disponible. Los pagos se gestionan desde Inbox; una calificación incorrecta requiere corrección auditada.' });
         return;
@@ -141,6 +163,12 @@ export default function LeadsPipelinePage() {
       }
 
       const previousStage = current.stage;
+      mutationInFlight.current = true;
+      requestSequence.current += 1;
+      setLoading(false);
+      setRefreshing(false);
+      setDraggedId("");
+      setDragOverStage("");
       setUpdatingId(leadId);
       setLeads((items) =>
         items.map((lead) =>
@@ -171,7 +199,12 @@ export default function LeadsPipelinePage() {
           ),
         });
       } finally {
-        setUpdatingId("");
+        mutationInFlight.current = false;
+        requestSequence.current += 1;
+        if (mounted.current) {
+          setUpdatingId("");
+          loadLeadsRef.current();
+        }
       }
     },
     [leads, updatingId],
@@ -182,11 +215,11 @@ export default function LeadsPipelinePage() {
     setFilters(INITIAL_FILTERS);
   };
 
-  if (loading) return <LoadingState label="Organizando el pipeline…" />;
-  if (error) return <ErrorState message={error} onRetry={loadLeads} />;
+  if (!hasLoaded && loading) return <div className="crm-pipeline-page"><LoadingState label="Organizando el pipeline…" /></div>;
+  if (!hasLoaded && error) return <div className="crm-pipeline-page"><ErrorState message={error} onRetry={() => loadLeads()} /></div>;
 
   return (
-    <>
+    <div className="crm-pipeline-page">
       <PageHeader
         eyebrow="Pipeline comercial"
         title="Leads y oportunidades"
@@ -196,7 +229,7 @@ export default function LeadsPipelinePage() {
             type="button"
             className="crm-button is-secondary"
             onClick={() => loadLeads(true)}
-            disabled={refreshing}
+            disabled={loading || refreshing || Boolean(updatingId)}
           >
             <RefreshCw size={17} className={refreshing ? "crm-spin" : ""} />
             {refreshing ? "Actualizando…" : "Actualizar"}
@@ -211,6 +244,8 @@ export default function LeadsPipelinePage() {
           placeholder="Nombre, teléfono, producto o intención…"
           label="Buscar leads"
         />
+        <details className="crm-pipeline-filters">
+          <summary>Filtros {Object.values(filters).filter(Boolean).length > 0 && `(${Object.values(filters).filter(Boolean).length})`}</summary>
         <div className="crm-filter-controls">
           <label>
             <span className="crm-sr-only">Etapa</span>
@@ -294,14 +329,16 @@ export default function LeadsPipelinePage() {
             Limpiar
           </button>
         </div>
+        </details>
       </section>
 
-      {leads.length === 0 ? (
-        <EmptyState
-          title="No hay leads para estos filtros"
-          description="Limpia los filtros o espera una nueva conversación de WhatsApp."
-        />
-      ) : (
+      {updatingId && <p className="crm-pipeline-feedback" role="status">Guardando cambio de etapa… Las acciones de etapa y actualización estarán disponibles al terminar.</p>}
+      {(loading || refreshing) && <p className="crm-pipeline-feedback" role="status">Actualizando leads…</p>}
+      {error && <div className="crm-pipeline-feedback" role="alert">{error} <button type="button" disabled={Boolean(updatingId)} onClick={() => loadLeads()}>Reintentar</button></div>}
+
+      {leads.length === 0 && !loading && !refreshing && !error && (
+        <p className="crm-pipeline-feedback" role="status">No hay leads para estos filtros. Limpia los filtros o espera una nueva conversación de WhatsApp.</p>
+      )}
         <>
           <section className="crm-kanban" aria-label="Pipeline Kanban" tabIndex={0}>
             {LEAD_STAGES.map((stage) => (
@@ -311,6 +348,7 @@ export default function LeadsPipelinePage() {
                   dragOverStage === stage ? "is-drag-over" : ""
                 }`}
                 onDragOver={(event) => {
+                  if (mutationInFlight.current) return;
                   const draggedLead = leads.find((lead) => lead.id === draggedId);
                   if (canMoveLeadStage(draggedLead, stage)) {
                     event.preventDefault();
@@ -321,7 +359,7 @@ export default function LeadsPipelinePage() {
                 onDrop={(event) => {
                   event.preventDefault();
                   setDragOverStage("");
-                  if (canMoveLeadStage(leads.find((lead) => lead.id === draggedId), stage)) changeStage(draggedId, stage);
+                  if (!mutationInFlight.current && canMoveLeadStage(leads.find((lead) => lead.id === draggedId), stage)) changeStage(draggedId, stage);
                   setDraggedId("");
                 }}
               >
@@ -334,20 +372,24 @@ export default function LeadsPipelinePage() {
                 </header>
                 <div className="crm-kanban-stack">
                   {leadsByStage[stage].length === 0 ? (
-                    <div className="crm-kanban-empty">Suelta un lead aquí</div>
+                    canMoveLeadStage(leads.find((lead) => lead.id === draggedId), stage) ? <div className="crm-kanban-empty">Suelta un lead aquí</div> : null
                   ) : (
                     leadsByStage[stage].map((lead) => (
                       <div key={lead.id}>
                         <LeadCard
                           lead={lead}
                           updating={updatingId === lead.id}
-                          onDragStart={() => setDraggedId(lead.id)}
+                          dragDisabled={Boolean(updatingId)}
+                          onDragStart={(event) => {
+                            if (mutationInFlight.current) event.preventDefault();
+                            else setDraggedId(lead.id);
+                          }}
                           onDragEnd={() => {
                             setDraggedId("");
                             setDragOverStage("");
                           }}
                         />
-                        <StageSelect lead={lead} updating={updatingId === lead.id} changeStage={changeStage} className="crm-kanban-stage-select" />
+                        <StageSelect lead={lead} updating={Boolean(updatingId)} changeStage={changeStage} className="crm-kanban-stage-select" />
                       </div>
                     ))
                   )}
@@ -360,7 +402,7 @@ export default function LeadsPipelinePage() {
             {leads.map((lead) => (
               <article key={lead.id}>
                 <LeadCard lead={lead} updating={updatingId === lead.id} />
-                <StageSelect lead={lead} updating={updatingId === lead.id} changeStage={changeStage} />
+                <StageSelect lead={lead} updating={Boolean(updatingId)} changeStage={changeStage} />
               </article>
             ))}
           </section>
@@ -372,14 +414,13 @@ export default function LeadsPipelinePage() {
             </nav>
           )}
         </>
-      )}
 
       <Toast
         message={toast?.message}
         tone={toast?.tone}
         onDismiss={() => setToast(null)}
       />
-    </>
+    </div>
   );
 }
 
@@ -401,13 +442,13 @@ function StageSelect({ lead, updating, changeStage, className }) {
   );
 }
 
-function LeadCard({ lead, updating, onDragStart, onDragEnd }) {
+function LeadCard({ lead, updating, dragDisabled, onDragStart, onDragEnd }) {
   const handoff = activeHandoff(lead.conversation);
   const latestMessage = lead.conversation?.messages?.[0];
   return (
     <article
       className={`crm-lead-card ${updating ? "is-updating" : ""}`}
-      draggable={Boolean(onDragStart) && !updating}
+      draggable={Boolean(onDragStart) && !updating && !dragDisabled}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
