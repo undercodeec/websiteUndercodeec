@@ -10,8 +10,7 @@ test("adds the advertising attribution area to the authenticated CRM", async () 
     readFile("src/app/admin/crm/leads/[id]/page.jsx", "utf8"),
   ]);
 
-  assert.match(shell, /href: "\/admin\/crm\/publicidad"/);
-  assert.match(shell, /label: "Publicidad y atribución"/);
+  assert.match(shell, /href: "\/admin\/crm\/publicidad",\s*label: "Google Ads"/);
   assert.match(shell, /hermes-crm-sidebar-collapsed/);
   assert.match(shell, /aria-controls="crm-sidebar"/);
   assert.match(shell, /Mostrar navegación lateral/);
