@@ -1,6 +1,7 @@
 import CrmShell from "./_components/CrmShell";
 import { CrmSessionProvider } from "./_components/CrmSession";
 import "./crm.css";
+import "./demo-theme.css";
 
 export const metadata = {
   title: "Hermes CRM | Undercodeec",

@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { chromium } from "@playwright/test";
+
+const layout = await readFile(new URL("../src/app/admin/crm/layout.jsx", import.meta.url), "utf8");
+const base = await readFile(new URL("../src/app/admin/crm/crm.css", import.meta.url), "utf8");
+const theme = await readFile(new URL("../src/app/admin/crm/demo-theme.css", import.meta.url), "utf8");
+const executablePath = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const luminance = (rgb) => {
+  const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map((value) => {
+    const normalized = Number(value) / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+};
+const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+
+test("the light skin loads after CRM styles, without replacing the real shell", () => {
+  assert.ok(layout.indexOf('import "./crm.css"') < layout.indexOf('import "./demo-theme.css"'));
+  assert.match(layout, /<CrmShell>\{children\}<\/CrmShell>/);
+  assert.doesNotMatch(theme, /kommo\.com|data:image|\/DEMOS\//i);
+});
+
+test("desktop sidebar, stage colors and hidden inbox context keep their geometry", async () => {
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
+    await page.setContent(`<div class="crm-root"><aside class="crm-sidebar"><nav class="crm-nav"><a class="crm-nav-entry is-active" href="/admin/crm">Resumen</a></nav></aside><main class="crm-main"><header class="crm-topbar"><div class="crm-topbar-context"><span>Hermes CRM</span><strong>Resumen</strong></div></header><div class="crm-content"><span class="crm-eyebrow">Operaciones</span><button class="crm-button is-primary">Actualizar</button><div class="crm-kanban"><section class="crm-kanban-column is-sky"></section><section class="crm-kanban-column is-red"></section></div><div class="crm-inbox is-desktop-context-hidden"><div class="crm-inbox-list"></div><div class="crm-chat-panel"></div><div class="crm-context-panel"></div></div></div></main></div>`);
+    await page.addStyleTag({ content: base });
+    await page.addStyleTag({ content: theme });
+    // The real app resets body margins; suppress in-flight CSS transitions in this detached fixture.
+    await page.addStyleTag({ content: "body { margin: 0 } .crm-root *, .crm-root { transition: none !important; animation: none !important }" });
+    const result = await page.evaluate(() => {
+      const side = document.querySelector(".crm-sidebar");
+      const root = document.querySelector(".crm-root");
+      const columns = [...document.querySelectorAll(".crm-kanban-column")];
+      const inbox = document.querySelector(".crm-inbox");
+      return {
+        sidebar: getComputedStyle(side).backgroundColor,
+        sidebarWidth: side.getBoundingClientRect().width,
+        active: getComputedStyle(document.querySelector(".crm-nav-entry")).backgroundColor,
+        stageColors: columns.map((node) => getComputedStyle(node).borderTopColor),
+        inboxColumns: getComputedStyle(inbox).gridTemplateColumns.split(" ").length,
+        context: getComputedStyle(document.querySelector(".crm-context-panel")).display,
+        pageOverflow: root.scrollWidth > innerWidth + 1,
+        eyebrow: getComputedStyle(document.querySelector(".crm-eyebrow")).color,
+        primaryText: getComputedStyle(document.querySelector(".crm-button.is-primary")).color,
+        primaryBackground: getComputedStyle(document.querySelector(".crm-button.is-primary")).backgroundColor,
+        canvas: getComputedStyle(root).backgroundColor,
+      };
+    });
+    assert.equal(result.sidebar, "rgb(255, 255, 255)");
+    assert.equal(result.sidebarWidth, 240);
+    assert.equal(result.active, "rgb(228, 237, 255)");
+    assert.notEqual(result.stageColors[0], result.stageColors[1]);
+    assert.equal(result.inboxColumns, 2);
+    assert.equal(result.context, "none");
+    assert.equal(result.pageOverflow, false);
+    assert.ok(contrast(result.eyebrow, result.canvas) >= 4.5);
+    assert.ok(contrast(result.primaryText, result.primaryBackground) >= 4.5);
+    await page.locator(".crm-button.is-primary").hover();
+    const hover = await page.locator(".crm-button.is-primary").evaluate((node) => ({
+      text: getComputedStyle(node).color,
+      background: getComputedStyle(node).backgroundColor,
+    }));
+    assert.ok(contrast(hover.text, hover.background) >= 4.5);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("the mobile rail remains usable and the login is not themed", async () => {
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    await page.setContent(`<div class="crm-root"><aside class="crm-sidebar"><nav class="crm-nav"><a class="crm-nav-entry is-active" href="/admin/crm" aria-label="Resumen"><svg width="18" height="18"></svg><span>Resumen</span></a></nav></aside><main class="crm-main"><header class="crm-topbar"></header></main></div><div class="crm-login-page" id="login-sentinel"></div>`);
+    await page.addStyleTag({ content: base });
+    await page.addStyleTag({ content: theme });
+    await page.addStyleTag({ content: "body { margin: 0 } .crm-root *, .crm-root { transition: none !important; animation: none !important }" });
+    const sizes = await page.evaluate(() => ({
+      rail: document.querySelector(".crm-sidebar").getBoundingClientRect().width,
+      main: document.querySelector(".crm-main").getBoundingClientRect().left,
+      loginBrand: getComputedStyle(document.querySelector("#login-sentinel")).getPropertyValue("--crm-brand").trim(),
+      rootBrand: getComputedStyle(document.querySelector(".crm-root")).getPropertyValue("--crm-brand").trim(),
+    }));
+    assert.equal(sizes.rail, 72);
+    assert.equal(sizes.main, 72);
+    assert.notEqual(sizes.loginBrand, sizes.rootBrand);
+    await page.locator(".crm-nav-entry").focus();
+    assert.equal(await page.locator(".crm-nav-entry").evaluate((el) => getComputedStyle(el).outlineStyle), "solid");
+  } finally {
+    await browser.close();
+  }
+});
