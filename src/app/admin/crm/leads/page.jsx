@@ -370,7 +370,12 @@ export default function LeadsPipelinePage() {
                   </div>
                   <span>{leadsByStage[stage].length}</span>
                 </header>
-                <div className="crm-kanban-stack">
+                <div
+                  className="crm-kanban-stack"
+                  role="region"
+                  aria-label={`Leads en ${STAGE_META[stage].label}`}
+                  tabIndex={0}
+                >
                   {leadsByStage[stage].length === 0 ? (
                     canMoveLeadStage(leads.find((lead) => lead.id === draggedId), stage) ? <div className="crm-kanban-empty">Suelta un lead aquí</div> : null
                   ) : (
