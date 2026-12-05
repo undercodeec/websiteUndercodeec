@@ -46,6 +46,10 @@
 }
 .crm-root .crm-nav .crm-nav-entry svg { flex-shrink: 0; }
 .crm-root .crm-nav .crm-nav-entry:hover { color: #285fba; background: #f0f4fc; }
+.crm-root .crm-nav .crm-nav-entry.is-unavailable,
+.crm-root .crm-nav .crm-nav-entry.is-unavailable:hover { color: #687687; background: transparent; cursor: default; }
+.crm-root .crm-nav .crm-nav-entry.is-unavailable small { display: block; font-size: 10px; }
+.crm-root .crm-nav-unavailable-badge { display: none; }
 .crm-root .crm-nav .crm-nav-entry.is-active {
   color: #235bc5;
   background: #e4edff;
@@ -220,6 +224,19 @@
   .crm-root .crm-brand { justify-content: center; padding-inline: 0; }
   .crm-root .crm-brand-logo { width: 52px; }
   .crm-root .crm-nav .crm-nav-entry { width: 54px; padding: 0; justify-content: center; }
+  .crm-root .crm-nav .crm-nav-entry.is-unavailable { position: relative; }
+  .crm-root .crm-nav .crm-nav-unavailable-badge {
+    display: block;
+    position: absolute;
+    right: 6px;
+    bottom: 2px;
+    box-sizing: content-box;
+    padding: 2px;
+    color: #fff;
+    background: #354354;
+    border: 1px solid #fff;
+    border-radius: 50%;
+  }
   .crm-root .crm-content { padding: 20px 15px 32px; }
 }
 @media (max-width: 680px) {
