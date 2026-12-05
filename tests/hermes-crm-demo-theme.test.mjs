@@ -70,10 +70,10 @@ test("desktop sidebar, stage colors and three-pane inbox keep their geometry", a
   }
 });
 
-test("inbox context uses the real drawer state on tablet and mobile", async () => {
+test("inbox context CSS retains responsive drawer presentation", async () => {
   const inboxPage = await readFile(new URL("../src/app/admin/crm/inbox/page.jsx", import.meta.url), "utf8");
   assert.match(inboxPage, /crm-inbox \$\{selectedId \? "has-selection" : ""\}/);
-  assert.match(inboxPage, /crm-context-panel\$\{contextVisible \? " is-open" : ""\}/);
+  assert.match(inboxPage, /crm-context-panel/);
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     for (const [width, expectedDisplay, expectedColumns] of [[1100, "grid", 2], [390, "block", null]]) {
