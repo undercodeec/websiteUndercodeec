@@ -12,7 +12,7 @@ import {
   ChevronRight,
   DatabaseZap,
   Lightbulb,
-  Inbox,
+  LockKeyhole,
   Send,
   LayoutDashboard,
   LogOut,
@@ -22,6 +22,7 @@ import {
   Tags,
   X,
 } from "lucide-react";
+import { SiFacebook, SiGoogleads, SiInstagram, SiWhatsapp } from "react-icons/si";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
   HERMES_CONVERSATION_READ_EVENT,
@@ -36,18 +37,21 @@ import { contactName, initials, relativeDate } from "./format";
 
 const NAV_ITEMS = [
   { href: "/admin/crm", label: "Resumen", icon: LayoutDashboard, exact: true },
-  { href: "/admin/crm/publicidad", label: "Publicidad y atribución", icon: BarChart3 },
   { href: "/admin/crm/origen", label: "Origen de conversaciones", icon: BarChart3 },
   { href: "/admin/crm/leads", label: "Pipeline", icon: Rows3 },
-  { href: "/admin/crm/inbox", label: "Inbox", icon: Inbox },
   { href: "/admin/crm/aprendizajes", label: "Aprendizajes", icon: Lightbulb, adminOnly: true },
   { href: "/admin/crm/calendario", label: "Calendario", icon: CalendarDays },
   { href: "/admin/crm/campanas", label: "CampaÃ±as", icon: Send },
   { href: "/admin/crm/administracion", label: "Administración", icon: BriefcaseBusiness },
+  { href: "/admin/crm/inbox", label: "WhatsApp Business", icon: SiWhatsapp, section: "Integraciones" },
+  { label: "Facebook", icon: SiFacebook, unavailable: true },
+  { label: "Instagram", icon: SiInstagram, unavailable: true },
+  { href: "/admin/crm/publicidad", label: "Google Ads", icon: SiGoogleads },
   { href: "/admin/crm/configuracion/tarifas", label: "Tarifas y promociones", icon: Tags, adminOnly: true, section: "Configuración" },
 ];
 
 function navIsActive(pathname, item) {
+  if (!item.href) return false;
   return item.exact
     ? pathname === item.href
     : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -296,8 +300,15 @@ export default function CrmShell({ children }) {
             const Icon = item.icon;
             const active = navIsActive(normalizedPathname, item);
             return (
-              <Fragment key={item.href}>
+              <Fragment key={item.href || item.label}>
                 {item.section && <span className="crm-nav-label">{item.section}</span>}
+                {item.unavailable ? (
+                  <span className="crm-nav-entry is-unavailable" role="img" aria-label={`${item.label}: no disponible`} title={`${item.label}: no disponible`}>
+                    <Icon size={19} aria-hidden="true" />
+                    <span>{item.label} <small>No disponible</small></span>
+                    <LockKeyhole size={12} className="crm-nav-unavailable-badge" aria-hidden="true" />
+                  </span>
+                ) : (
                 <Link
                   href={item.href}
                   className={`crm-nav-entry ${active ? "is-active" : ""}`}
@@ -308,6 +319,7 @@ export default function CrmShell({ children }) {
                   <span>{item.label}</span>
                   <ChevronRight size={16} className="crm-nav-chevron" />
                 </Link>
+                )}
               </Fragment>
             );
           })}
