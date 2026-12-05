@@ -304,7 +304,7 @@ export default function LeadsPipelinePage() {
         />
       ) : (
         <>
-          <section className={`crm-kanban ${styles.board}`} aria-label="Pipeline Kanban">
+          <section className={`crm-kanban ${styles.board}`} aria-label="Pipeline Kanban" tabIndex={0}>
             {LEAD_STAGES.map((stage) => (
               <div
                 key={stage}
@@ -343,16 +343,18 @@ export default function LeadsPipelinePage() {
                     <div className="crm-kanban-empty">Suelta un lead aquí</div>
                   ) : (
                     leadsByStage[stage].map((lead) => (
-                      <LeadCard
-                        key={lead.id}
-                        lead={lead}
-                        updating={updatingId === lead.id}
-                        onDragStart={() => setDraggedId(lead.id)}
-                        onDragEnd={() => {
-                          setDraggedId("");
-                          setDragOverStage("");
-                        }}
-                      />
+                      <div key={lead.id}>
+                        <LeadCard
+                          lead={lead}
+                          updating={updatingId === lead.id}
+                          onDragStart={() => setDraggedId(lead.id)}
+                          onDragEnd={() => {
+                            setDraggedId("");
+                            setDragOverStage("");
+                          }}
+                        />
+                        <StageSelect lead={lead} updating={updatingId === lead.id} changeStage={changeStage} className="crm-kanban-stage-select" />
+                      </div>
                     ))
                   )}
                 </div>
@@ -364,20 +366,7 @@ export default function LeadsPipelinePage() {
             {leads.map((lead) => (
               <article key={lead.id}>
                 <LeadCard lead={lead} updating={updatingId === lead.id} />
-                <label>
-                  <span>Mover etapa</span>
-                  <select
-                    value={lead.stage}
-                    disabled={updatingId === lead.id}
-                    onChange={(event) => changeStage(lead.id, event.target.value)}
-                  >
-                    {LEAD_STAGES.filter((stage) => stage === lead.stage || canMoveLeadStage(lead, stage)).map((stage) => (
-                      <option key={stage} value={stage}>
-                        {STAGE_META[stage].short}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <StageSelect lead={lead} updating={updatingId === lead.id} changeStage={changeStage} />
               </article>
             ))}
           </section>
@@ -397,6 +386,24 @@ export default function LeadsPipelinePage() {
         onDismiss={() => setToast(null)}
       />
     </>
+  );
+}
+
+function StageSelect({ lead, updating, changeStage, className }) {
+  return (
+    <label className={className}>
+      <span>Mover etapa</span>
+      <select
+        aria-label={`Mover etapa de ${contactName(lead.contact)}`}
+        value={lead.stage}
+        disabled={updating}
+        onChange={(event) => changeStage(lead.id, event.target.value)}
+      >
+        {LEAD_STAGES.filter((stage) => stage === lead.stage || canMoveLeadStage(lead, stage)).map((stage) => (
+          <option key={stage} value={stage}>{STAGE_META[stage].short}</option>
+        ))}
+      </select>
+    </label>
   );
 }
 
