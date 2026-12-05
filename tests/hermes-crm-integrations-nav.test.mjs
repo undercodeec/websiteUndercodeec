@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { chromium } from "@playwright/test";
+import { browserSkip, executablePath } from "./chromium-test-browser.mjs";
 
 const shell = await readFile(new URL("../src/app/admin/crm/_components/CrmShell.jsx", import.meta.url), "utf8");
 const base = await readFile(new URL("../src/app/admin/crm/crm.css", import.meta.url), "utf8");
@@ -25,10 +25,7 @@ test("integration entries use existing routes and explicitly unavailable non-lin
   assert.match(shell, /aria-current=\{active \? "page" : undefined\}/);
 });
 
-test("mobile rail keeps disabled items noninteractive and link focus visible", async () => {
-  const chromeFallback = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
-    || (existsSync(chromium.executablePath()) ? undefined : (existsSync(chromeFallback) ? chromeFallback : undefined));
+test("mobile rail keeps disabled items noninteractive and link focus visible", { skip: browserSkip }, async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

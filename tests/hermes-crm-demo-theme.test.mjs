@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { chromium } from "@playwright/test";
+import { browserSkip, executablePath } from "./chromium-test-browser.mjs";
 
 const layout = await readFile(new URL("../src/app/admin/crm/layout.jsx", import.meta.url), "utf8");
 const base = await readFile(new URL("../src/app/admin/crm/crm.css", import.meta.url), "utf8");
 const theme = await readFile(new URL("../src/app/admin/crm/demo-theme.css", import.meta.url), "utf8");
-const executablePath = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const luminance = (rgb) => {
   const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map((value) => {
     const normalized = Number(value) / 255;
@@ -22,7 +22,7 @@ test("the light skin loads after CRM styles, without replacing the real shell", 
   assert.doesNotMatch(theme, /kommo\.com|data:image|\/DEMOS\//i);
 });
 
-test("desktop sidebar, stage colors and three-pane inbox keep their geometry", async () => {
+test("desktop sidebar, stage colors and three-pane inbox keep their geometry", { skip: browserSkip }, async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
@@ -70,10 +70,13 @@ test("desktop sidebar, stage colors and three-pane inbox keep their geometry", a
   }
 });
 
-test("inbox context uses the real drawer state on tablet and mobile", async () => {
+test("inbox context uses the real drawer state", async () => {
   const inboxPage = await readFile(new URL("../src/app/admin/crm/inbox/page.jsx", import.meta.url), "utf8");
   assert.match(inboxPage, /crm-inbox \$\{selectedId \? "has-selection" : ""\}/);
   assert.match(inboxPage, /crm-context-panel\$\{contextVisible \? " is-open" : ""\}/);
+});
+
+test("inbox context drawer works on tablet and mobile", { skip: browserSkip }, async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     for (const [width, expectedDisplay, expectedColumns] of [[1100, "grid", 2], [390, "block", null]]) {
@@ -99,7 +102,7 @@ test("inbox context uses the real drawer state on tablet and mobile", async () =
   }
 });
 
-test("context lead link has sufficient contrast against its effective panel background", async () => {
+test("context lead link has sufficient contrast against its effective panel background", { skip: browserSkip }, async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
@@ -125,7 +128,7 @@ test("context lead link has sufficient contrast against its effective panel back
   }
 });
 
-test("the mobile rail remains usable and the login is not themed", async () => {
+test("the mobile rail remains usable and the login is not themed", { skip: browserSkip }, async () => {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
