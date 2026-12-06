@@ -32,7 +32,7 @@ test('keyboard, drag, stage permissions and request states remain available', ()
   assert.match(page, /onDragOver=/);
   assert.match(page, /canMoveLeadStage\(leads\.find\(\(lead\) => lead\.id === draggedId\), stage\) \? <div className="crm-kanban-empty">Suelta un lead aquí/);
   assert.match(page, /Mover etapa de \$\{contactName\(lead\.contact\)\}/);
-  assert.match(page, /if \(!hasLoaded && loading\) return <div className="crm-pipeline-page"><LoadingState/);
-  assert.match(page, /if \(!hasLoaded && error\) return <div className="crm-pipeline-page"><ErrorState/);
+  assert.match(page, /id="pipeline-read-status"/);
+  assert.match(page, /aria-disabled=\{blocked\}/);
   assert.match(page, /disabled=\{loading \|\| refreshing \|\| Boolean\(updatingId\)\}/);
 });

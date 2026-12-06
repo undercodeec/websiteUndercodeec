@@ -87,10 +87,10 @@ for (const withModule of [false, true]) test(`nine columns and accessible scroll
 test('both selectors and drag/drop use the existing stage validation and handler', () => {
   assert.equal(stages.length, 9);
   assert.match(pageSource, /if \(!canMoveLeadStage\(current, nextStage\)\)/);
-  assert.match(pageSource, /if \(!mutationInFlight\.current && canMoveLeadStage\(leads\.find\(\(lead\) => lead\.id === draggedId\), stage\)\) changeStage\(draggedId, stage\)/);
+  assert.match(pageSource, /if \(!readBlocked && !readInFlight\.current && !mutationInFlight\.current && canMoveLeadStage\(leads\.find\(\(lead\) => lead\.id === draggedId\), stage\)\) changeStage\(draggedId, stage\)/);
   assert.match(pageSource, /LEAD_STAGES\.filter\(\(stage\) => stage === lead\.stage \|\| canMoveLeadStage\(lead, stage\)\)/);
   assert.equal((pageSource.match(/<StageSelect lead=\{lead\}/g) || []).length, 2);
-  assert.match(pageSource, /onChange=\{\(event\) => changeStage\(lead\.id, event\.target\.value\)\}/);
+  assert.match(pageSource, /else changeStage\(lead\.id, nextStage, focusKey\)/);
 });
 
 test('theme supplies standalone horizontal and vertical scrolling and visible focus', () => {

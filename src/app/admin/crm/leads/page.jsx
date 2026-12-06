@@ -5,6 +5,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -38,8 +39,6 @@ import {
   relativeDate,
 } from "../_components/format";
 import {
-  ErrorState,
-  LoadingState,
   PageHeader,
   SearchField,
   Toast,
@@ -72,7 +71,6 @@ export default function LeadsPipelinePage() {
   const deferredSearch = useDeferredValue(search.trim());
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [loading, setLoading] = useState(true);
-  const [hasLoaded, setHasLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState("");
@@ -82,6 +80,32 @@ export default function LeadsPipelinePage() {
   const requestSequence = useRef(0);
   const mutationInFlight = useRef(false);
   const mounted = useRef(true);
+  const readInFlight = useRef(false);
+  const focusTarget = useRef(null);
+  const stageNodes = useRef(new Map());
+  const [loadedQuery, setLoadedQuery] = useState(null);
+  const queryKey = JSON.stringify([page, deferredSearch, filters]);
+  const readBlocked = loading || refreshing || Boolean(error) || loadedQuery?.key !== queryKey || loadedQuery?.filters !== filters || search.trim() !== deferredSearch;
+
+  useEffect(() => {
+    const cancelFocusRestore = (event) => {
+      if (focusTarget.current && (event.type === "pointerdown" || event.target !== document.body) && event.target !== stageNodes.current.get(focusTarget.current)) {
+        focusTarget.current = null;
+      }
+    };
+    document.addEventListener("focusin", cancelFocusRestore);
+    document.addEventListener("pointerdown", cancelFocusRestore);
+    return () => {
+      document.removeEventListener("focusin", cancelFocusRestore);
+      document.removeEventListener("pointerdown", cancelFocusRestore);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const target = focusTarget.current && stageNodes.current.get(focusTarget.current);
+    if (target && document.activeElement === document.body) target.focus({ preventScroll: true });
+    if (focusTarget.current && !target) focusTarget.current = null;
+  }, [leads]);
 
   useEffect(() => {
     mounted.current = true;
@@ -92,6 +116,7 @@ export default function LeadsPipelinePage() {
     async (refresh = false) => {
       // The mutation reloads the latest filters when it settles.
       if (mutationInFlight.current) return;
+      readInFlight.current = true;
       const requestId = ++requestSequence.current;
       if (refresh) {
         setRefreshing(true);
@@ -114,17 +139,18 @@ export default function LeadsPipelinePage() {
         if (requestId !== requestSequence.current) return;
         setLeads(result?.data || []);
         setTotal(result?.total || 0);
-        setHasLoaded(true);
+        setLoadedQuery({ key: queryKey, filters });
       } catch (requestError) {
         if (requestId !== requestSequence.current) return;
         setError(apiErrorMessage(requestError, "No se pudieron cargar los leads."));
       } finally {
         if (requestId !== requestSequence.current) return;
+        readInFlight.current = false;
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [deferredSearch, filters, page],
+    [deferredSearch, filters, page, queryKey],
   );
 
   const loadLeadsRef = useRef(loadLeads);
@@ -147,9 +173,9 @@ export default function LeadsPipelinePage() {
   }, [leads]);
 
   const changeStage = useCallback(
-    async (leadId, nextStage) => {
+    async (leadId, nextStage, focusKey) => {
       const current = leads.find((lead) => lead.id === leadId);
-      if (!current || current.stage === nextStage || updatingId || mutationInFlight.current) return;
+      if (!current || current.stage === nextStage || updatingId || mutationInFlight.current || readBlocked || readInFlight.current) return;
       if (!canMoveLeadStage(current, nextStage)) {
         setToast({ tone: 'error', message: 'Este cambio de etapa no está disponible. Los pagos se gestionan desde Inbox; una calificación incorrecta requiere corrección auditada.' });
         return;
@@ -164,6 +190,7 @@ export default function LeadsPipelinePage() {
       }
 
       const previousStage = current.stage;
+      focusTarget.current = focusKey && document.activeElement === stageNodes.current.get(focusKey) ? focusKey : null;
       mutationInFlight.current = true;
       requestSequence.current += 1;
       setLoading(false);
@@ -208,16 +235,13 @@ export default function LeadsPipelinePage() {
         }
       }
     },
-    [leads, updatingId],
+    [leads, updatingId, readBlocked],
   );
 
   const clearFilters = () => {
     setSearch("");
     setFilters(INITIAL_FILTERS);
   };
-
-  if (!hasLoaded && loading) return <div className="crm-pipeline-page"><LoadingState label="Organizando el pipeline…" /></div>;
-  if (!hasLoaded && error) return <div className="crm-pipeline-page"><ErrorState message={error} onRetry={() => loadLeads()} /></div>;
 
   return (
     <div className="crm-pipeline-page">
@@ -333,8 +357,9 @@ export default function LeadsPipelinePage() {
         </details>
       </section>
 
-      {updatingId && <p className="crm-pipeline-feedback" role="status">Guardando cambio de etapa… Las acciones de etapa y actualización estarán disponibles al terminar.</p>}
-      {(loading || refreshing) && <p className="crm-pipeline-feedback" role="status">Actualizando leads…</p>}
+      {updatingId && <p id="pipeline-write-status" className="crm-pipeline-feedback" role="status">Guardando cambio de etapa… Las acciones de etapa y actualización estarán disponibles al terminar.</p>}
+      {readBlocked && !error && <p id="pipeline-read-status" className="crm-pipeline-feedback" role="status">Actualizando leads… Los cambios de etapa y el arrastre están pausados hasta disponer de datos actuales.</p>}
+      {error && <p id="pipeline-read-status" className="crm-pipeline-feedback">Los cambios de etapa y el arrastre están pausados porque no se pudieron actualizar los datos. Reintenta la lectura.</p>}
       {error && <div className="crm-pipeline-feedback" role="alert">{error} <button type="button" disabled={Boolean(updatingId)} onClick={() => loadLeads()}>Reintentar</button></div>}
 
       {leads.length === 0 && !loading && !refreshing && !error && (
@@ -349,7 +374,7 @@ export default function LeadsPipelinePage() {
                   dragOverStage === stage ? "is-drag-over" : ""
                 }`}
                 onDragOver={(event) => {
-                  if (mutationInFlight.current) return;
+                  if (mutationInFlight.current || readBlocked || readInFlight.current) return;
                   const draggedLead = leads.find((lead) => lead.id === draggedId);
                   if (canMoveLeadStage(draggedLead, stage)) {
                     event.preventDefault();
@@ -360,7 +385,7 @@ export default function LeadsPipelinePage() {
                 onDrop={(event) => {
                   event.preventDefault();
                   setDragOverStage("");
-                  if (!mutationInFlight.current && canMoveLeadStage(leads.find((lead) => lead.id === draggedId), stage)) changeStage(draggedId, stage);
+                  if (!readBlocked && !readInFlight.current && !mutationInFlight.current && canMoveLeadStage(leads.find((lead) => lead.id === draggedId), stage)) changeStage(draggedId, stage);
                   setDraggedId("");
                 }}
               >
@@ -385,9 +410,9 @@ export default function LeadsPipelinePage() {
                         <LeadCard
                           lead={lead}
                           updating={updatingId === lead.id}
-                          dragDisabled={Boolean(updatingId)}
+                          dragDisabled={Boolean(updatingId) || readBlocked}
                           onDragStart={(event) => {
-                            if (mutationInFlight.current) event.preventDefault();
+                            if (mutationInFlight.current || readBlocked || readInFlight.current) event.preventDefault();
                             else setDraggedId(lead.id);
                           }}
                           onDragEnd={() => {
@@ -395,7 +420,7 @@ export default function LeadsPipelinePage() {
                             setDragOverStage("");
                           }}
                         />
-                        <StageSelect lead={lead} updating={Boolean(updatingId)} changeStage={changeStage} className="crm-kanban-stage-select" />
+                        <StageSelect lead={lead} blocked={Boolean(updatingId) || readBlocked} readBlocked={readBlocked} changeStage={changeStage} className="crm-kanban-stage-select" focusKey={`board:${lead.id}`} stageNodes={stageNodes} />
                       </div>
                     ))
                   )}
@@ -408,7 +433,7 @@ export default function LeadsPipelinePage() {
             {leads.map((lead) => (
               <article key={lead.id}>
                 <LeadCard lead={lead} updating={updatingId === lead.id} />
-                <StageSelect lead={lead} updating={Boolean(updatingId)} changeStage={changeStage} />
+                <StageSelect lead={lead} blocked={Boolean(updatingId) || readBlocked} readBlocked={readBlocked} changeStage={changeStage} focusKey={`mobile:${lead.id}`} stageNodes={stageNodes} />
               </article>
             ))}
           </section>
@@ -430,15 +455,21 @@ export default function LeadsPipelinePage() {
   );
 }
 
-function StageSelect({ lead, updating, changeStage, className }) {
+function StageSelect({ lead, blocked, readBlocked, changeStage, className, focusKey, stageNodes }) {
   return (
     <label className={className}>
       <span>Mover etapa</span>
       <select
         aria-label={`Mover etapa de ${contactName(lead.contact)}`}
+        aria-disabled={blocked}
+        aria-describedby={readBlocked ? "pipeline-read-status" : blocked ? "pipeline-write-status" : undefined}
+        ref={(node) => { if (node) stageNodes.current.set(focusKey, node); else stageNodes.current.delete(focusKey); }}
         value={lead.stage}
-        disabled={updating}
-        onChange={(event) => changeStage(lead.id, event.target.value)}
+        onChange={(event) => {
+          const nextStage = event.target.value;
+          if (blocked) event.target.value = lead.stage;
+          else changeStage(lead.id, nextStage, focusKey);
+        }}
       >
         {LEAD_STAGES.filter((stage) => stage === lead.stage || canMoveLeadStage(lead, stage)).map((stage) => (
           <option key={stage} value={stage}>{STAGE_META[stage].short}</option>

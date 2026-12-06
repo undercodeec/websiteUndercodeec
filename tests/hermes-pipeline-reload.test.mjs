@@ -95,69 +95,86 @@ export function Toast(){return null}
     assert.equal(await page.getByRole('alert').count(), 0);
     assert.equal(await page.locator('.crm-kanban-column').count(), 9);
 
-    // A pending refresh must never roll back a confirmed write. Filter edits
-    // during the write are picked up by the post-write authoritative read.
     page.on('dialog', dialog => dialog.accept());
+    const boardSelect = page.locator('.crm-kanban-stage-select select').first();
+    const blockedCount = () => page.locator('.crm-kanban-stage-select select[aria-disabled="true"], .crm-lead-mobile-list select[aria-disabled="true"]').count();
+    const attempt = () => page.locator('.crm-kanban-stage-select select').first().evaluate(el => { el.value = 'CONTACTED'; el.dispatchEvent(new Event('change', {bubbles:true})); });
+
+    // Refresh keeps stale cards visible but cannot write, including failed reads.
     await page.getByRole('button', {name:'Actualizar', exact:true}).click();
     await page.waitForFunction(() => window.requests.length === 7);
-    await page.locator('.crm-kanban-stage-select select').first().selectOption('CONTACTED');
-    await page.waitForFunction(() => window.mutations.length === 1);
-    await page.getByRole('status').filter({hasText:'Guardando cambio de etapa'}).waitFor();
-    assert.equal(await page.locator('.crm-kanban-stage-select select, .crm-lead-mobile-list select').count(), 4);
-    assert.equal(await page.locator('.crm-kanban-stage-select select:disabled, .crm-lead-mobile-list select:disabled').count(), 4);
+    assert.equal(await blockedCount(), 4);
     assert.equal(await page.locator('.crm-kanban .crm-lead-card[draggable="false"]').count(), 2);
-    assert.equal(await page.getByRole('button', {name:'Actualizar', exact:true}).isDisabled(), true);
-    await search.fill('después');
-    await page.waitForTimeout(200);
-    assert.equal(await page.evaluate(() => window.requests.length), 7);
-    await page.evaluate(() => window.mutations[0].resolve({stage:'CONTACTED'}));
+    await attempt();
+    assert.equal(await page.evaluate(() => window.mutations.length), 0);
+    await page.evaluate(() => window.requests[6].reject(new Error('Lectura fallida')));
+    await page.getByRole('alert').getByText('Lectura fallida').waitFor();
+    assert.equal(await blockedCount(), 4);
+    await attempt();
+    assert.equal(await page.evaluate(() => window.mutations.length), 0);
+    await page.getByRole('button', {name:'Reintentar'}).click();
     await page.waitForFunction(() => window.requests.length === 8);
-    assert.equal(await page.evaluate(() => window.requests[7].params.query), 'después');
-    await page.evaluate(() => window.requests[6].resolve({data:[{id:'fixture-1',stage:'NEW',contact:{name:'Contacto ficticio'}}],total:1}));
-    assert.equal(await page.locator('.crm-kanban-stage-select select').first().inputValue(), 'CONTACTED');
-    await page.evaluate(() => window.requests[7].resolve({data:[{id:'fixture-1',stage:'CONTACTED',contact:{name:'Contacto ficticio'}},{id:'fixture-2',stage:'CONTACTED',contact:{name:'Otro ficticio'}}],total:2}));
+    assert.equal(await blockedCount(), 4);
+    await page.evaluate(() => window.requests[7].resolve({data:[{id:'fixture-1',stage:'NEW',contact:{name:'Contacto ficticio'}},{id:'fixture-2',stage:'CONTACTED',contact:{name:'Otro ficticio'}}],total:2}));
     await page.waitForFunction(() => !document.body.textContent.includes('Actualizando leads'));
-    assert.equal(await page.locator('.crm-kanban-stage-select select').first().inputValue(), 'CONTACTED');
-    assert.equal(await page.locator('.crm-kanban-stage-select select:disabled, .crm-lead-mobile-list select:disabled').count(), 0);
-    assert.equal(await page.locator('.crm-kanban .crm-lead-card[draggable="true"]').count(), 2);
-    assert.equal(await page.getByRole('button', {name:'Actualizar', exact:true}).isEnabled(), true);
-    assert.equal(await page.getByRole('status').filter({hasText:'Guardando cambio de etapa'}).count(), 0);
 
-    // Failure restores the prior stage; late reads are ignored and revalidation
-    // clears the loading state using the same current filters.
-    await page.getByRole('button', {name:'Actualizar', exact:true}).click();
+    // The selector is remounted in a new column; focus follows through write and read.
+    await boardSelect.focus();
+    await boardSelect.selectOption('CONTACTED');
+    await page.waitForFunction(() => window.mutations.length === 1);
+    let focused = page.locator('.crm-kanban-stage-select select:focus');
+    assert.equal(await focused.inputValue(), 'CONTACTED');
+    assert.equal(await blockedCount(), 4);
+    await search.fill('despu?s');
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => window.requests.length), 8);
+    await page.evaluate(() => window.mutations[0].resolve({stage:'CONTACTED'}));
     await page.waitForFunction(() => window.requests.length === 9);
-    await page.locator('.crm-kanban-stage-select select').first().selectOption('QUALIFIED');
+    assert.equal(await page.evaluate(() => window.requests[8].params.query), 'despu?s');
+    assert.equal(await search.evaluate(e => e === document.activeElement), true);
+    await page.evaluate(() => window.requests[8].resolve({data:[{id:'fixture-1',stage:'CONTACTED',contact:{name:'Contacto ficticio'}},{id:'fixture-2',stage:'CONTACTED',contact:{name:'Otro ficticio'}}],total:2}));
+    await page.waitForFunction(() => !document.body.textContent.includes('Actualizando leads'));
+    assert.equal(await search.evaluate(e => e === document.activeElement), true);
+
+    // Failure remounts back to the old column and preserves focus across revalidation.
+    await boardSelect.focus();
+    await boardSelect.selectOption('QUALIFIED');
     await page.waitForFunction(() => window.mutations.length === 2);
-    assert.equal(await page.locator('.crm-kanban-stage-select select:disabled, .crm-lead-mobile-list select:disabled').count(), 4);
-    assert.equal(await page.locator('.crm-kanban .crm-lead-card[draggable="false"]').count(), 2);
-    assert.equal(await page.getByRole('button', {name:'Actualizar', exact:true}).isDisabled(), true);
+    assert.equal(await page.locator('.crm-kanban-stage-select select:focus').inputValue(), 'QUALIFIED');
     await page.evaluate(() => window.mutations[1].reject(new Error('Escritura fallida')));
     await page.waitForFunction(() => window.requests.length === 10);
-    assert.equal(await page.locator('.crm-kanban-stage-select select:disabled, .crm-lead-mobile-list select:disabled').count(), 0);
-    await page.evaluate(() => window.requests[8].resolve({data:[{id:'fixture-1',stage:'QUALIFIED',contact:{name:'Contacto ficticio'}}],total:1}));
-    assert.equal(await page.locator('.crm-kanban-stage-select select').first().inputValue(), 'CONTACTED');
-    await page.evaluate(() => window.requests[9].resolve({data:[{id:'fixture-1',stage:'CONTACTED',contact:{name:'Contacto ficticio'}}],total:1}));
+    focused = page.locator('.crm-kanban-stage-select select:focus');
+    assert.equal(await focused.inputValue(), 'CONTACTED');
+    assert.equal(await blockedCount(), 4);
+    await page.evaluate(() => window.requests[9].resolve({data:[{id:'fixture-1',stage:'CONTACTED',contact:{name:'Contacto ficticio'}},{id:'fixture-2',stage:'CONTACTED',contact:{name:'Otro ficticio'}}],total:2}));
     await page.waitForFunction(() => !document.body.textContent.includes('Actualizando leads'));
-    assert.equal(await page.locator('.crm-kanban-stage-select select').first().inputValue(), 'CONTACTED');
-    assert.equal(await search.inputValue(), 'después');
-    assert.equal(await page.locator('details').evaluate(e => e.open), true);
+    assert.equal(await page.locator('.crm-kanban-stage-select select:focus').inputValue(), 'CONTACTED');
 
-    // A failed revalidation must report the read error without undoing a
-    // confirmed mutation or leaving the controls permanently loading.
-    await page.locator('.crm-kanban-stage-select select').first().selectOption('QUALIFIED');
-    await page.waitForFunction(() => window.mutations.length === 3);
-    await page.evaluate(() => window.mutations[2].resolve({stage:'QUALIFIED'}));
+    // Filter edits block immediately, before the debounce, and while the read fails.
+    await search.fill('filtro nuevo');
+    assert.equal(await blockedCount(), 4);
+    await attempt();
+    assert.equal(await page.evaluate(() => window.mutations.length), 2);
     await page.waitForFunction(() => window.requests.length === 11);
-    await page.evaluate(() => window.requests[10].reject(new Error('Revalidación fallida')));
-    await page.getByRole('alert').getByText('Revalidación fallida').waitFor();
-    assert.equal(await page.locator('.crm-kanban-stage-select select').first().inputValue(), 'QUALIFIED');
-    assert.equal(await page.getByRole('status').filter({hasText:'Actualizando leads'}).count(), 0);
+    await page.evaluate(() => window.requests[10].reject(new Error('Revalidaci?n fallida')));
+    await page.getByRole('alert').getByText('Revalidaci?n fallida').waitFor();
+    assert.equal(await blockedCount(), 4);
+    assert.equal(await search.isEnabled(), true);
     await page.getByRole('button', {name:'Reintentar'}).click();
     await page.waitForFunction(() => window.requests.length === 12);
-    await page.evaluate(() => window.requests[11].resolve({data:[{id:'fixture-1',stage:'QUALIFIED',contact:{name:'Contacto ficticio'}}],total:1}));
+    await page.evaluate(() => window.requests[11].resolve({data:[{id:'fixture-1',stage:'CONTACTED',contact:{name:'Contacto ficticio'}}],total:1}));
     await page.waitForFunction(() => !document.body.textContent.includes('Actualizando leads'));
-    assert.equal(await page.getByRole('alert').count(), 0);
+    assert.equal(await blockedCount(), 0);
+    await boardSelect.focus();
+    await boardSelect.selectOption('QUALIFIED');
+    await page.waitForFunction(() => window.mutations.length === 3);
+    assert.equal(await page.locator('.crm-kanban-stage-select select:focus').inputValue(), 'QUALIFIED');
+    await page.evaluate(() => window.mutations[2].resolve({stage:'QUALIFIED'}));
+    await page.waitForFunction(() => window.requests.length === 13);
+    assert.equal(await page.locator('.crm-kanban-stage-select select:focus').inputValue(), 'QUALIFIED');
+    await page.evaluate(() => window.requests[12].resolve({data:[{id:'fixture-1',stage:'QUALIFIED',contact:{name:'Contacto ficticio'}}],total:1}));
+    await page.waitForFunction(() => !document.body.textContent.includes('Actualizando leads'));
+    assert.equal(await page.locator('.crm-kanban-stage-select select:focus').inputValue(), 'QUALIFIED');
   } finally {
     await browser?.close();
     await rm(dir, { recursive: true, force: true });
