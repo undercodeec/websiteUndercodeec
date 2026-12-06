@@ -229,8 +229,6 @@ export default function InboxPage() {
     return activateInboxContextModal({ panel: contextPanelRef.current, document, media, close: closeContext });
   }, [contextVisible, closeContext]);
   const messagesEndRef = useRef(null);
-  const selectedIdRef = useRef(selectedId);
-  const selectionGenerationRef = useRef(0);
   const proofSetRef = useRef(null);
   const paymentLocksRef = useRef(null);
   if (!paymentLocksRef.current) paymentLocksRef.current = createPaymentMutationLocks({
