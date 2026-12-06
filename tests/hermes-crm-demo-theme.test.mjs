@@ -26,7 +26,7 @@ test("desktop sidebar, stage colors and three-pane inbox keep their geometry", {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, reducedMotion: "reduce" });
-    await page.setContent(`<div class="crm-root"><aside class="crm-sidebar"><nav class="crm-nav"><a class="crm-nav-entry is-active" href="/admin/crm">Resumen</a></nav></aside><main class="crm-main"><header class="crm-topbar"><div class="crm-topbar-context"><span>Hermes CRM</span><strong>Resumen</strong></div></header><div class="crm-content"><span class="crm-eyebrow">Operaciones</span><button class="crm-button is-primary">Actualizar</button><div class="crm-kanban"><section class="crm-kanban-column is-sky"></section><section class="crm-kanban-column is-red"></section></div><div class="crm-inbox"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"></aside></div></div></main></div>`);
+    await page.setContent(`<div class="crm-root"><aside class="crm-sidebar"><nav class="crm-nav"><a class="crm-nav-entry is-active" href="/admin/crm">Resumen</a></nav></aside><main class="crm-main"><header class="crm-topbar"><div class="crm-topbar-context"><span>Hermes CRM</span><strong>Resumen</strong></div></header><div class="crm-content"><span class="crm-eyebrow">Operaciones</span><button class="crm-button is-primary">Actualizar</button><div class="crm-kanban"><section class="crm-kanban-column is-sky"></section><section class="crm-kanban-column is-red"></section></div><div class="crm-inbox is-desktop-context-hidden"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"></aside></div></div></main></div>`);
     await page.addStyleTag({ content: base });
     await page.addStyleTag({ content: theme });
     // The real app resets body margins; suppress in-flight CSS transitions in this detached fixture.
@@ -54,8 +54,12 @@ test("desktop sidebar, stage colors and three-pane inbox keep their geometry", {
     assert.equal(result.sidebarWidth, 240);
     assert.equal(result.active, "rgb(228, 237, 255)");
     assert.notEqual(result.stageColors[0], result.stageColors[1]);
-    assert.equal(result.inboxColumns, 3);
-    assert.notEqual(result.context, "none");
+    assert.equal(result.inboxColumns, 2);
+    assert.equal(result.context, "none");
+    await page.locator('.crm-inbox').evaluate((el) => el.classList.remove('is-desktop-context-hidden'));
+    await page.locator('.crm-context-panel').evaluate((el) => el.classList.add('is-open'));
+    assert.equal(await page.locator('.crm-inbox').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), 3);
+    assert.notEqual(await page.locator('.crm-context-panel').evaluate((el) => getComputedStyle(el).display), 'none');
     assert.equal(result.pageOverflow, false);
     assert.ok(contrast(result.eyebrow, result.canvas) >= 4.5);
     assert.ok(contrast(result.primaryText, result.primaryBackground) >= 4.5);
@@ -111,6 +115,7 @@ test("context lead link has sufficient contrast against its effective panel back
     await page.setContent(`<style>.crm-root, .crm-root * { transition: none !important; animation: none !important }</style><div class="crm-root"><main class="crm-main"><div class="crm-content"><div class="crm-inbox"><aside class="crm-inbox-list"></aside><div class="crm-chat-panel"></div><aside class="crm-context-panel"><div class="crm-context-lead"><a href="#lead">Ver lead</a></div><a class="other-link" href="#other" style="color: var(--crm-brand)">Otro enlace</a></aside></div></div></main></div>`);
     await page.addStyleTag({ content: base });
     await page.addStyleTag({ content: theme });
+    await page.locator('.crm-context-panel').evaluate((el) => el.classList.add('is-open'));
     const link = page.locator(".crm-context-lead > a");
     const colors = await link.evaluate((el) => {
       let ancestor = el.parentElement;

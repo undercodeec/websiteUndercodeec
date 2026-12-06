@@ -37,7 +37,7 @@ import { ORIGIN_OPTIONS } from '@/lib/hermes/meta-attribution.mjs';
 import { inboxMediaKind } from '@/lib/hermes/inbox-media.mjs';
 import { presentHermesIncident } from "@/lib/hermes/incidents.mjs";
 import { startHumanTakeover } from "@/lib/hermes/human-takeover.mjs";
-import { activateInboxContextModal, watchInboxContextBreakpoint } from "@/lib/hermes/inbox-context-modal.mjs";
+import { activateInboxContextModal } from "@/lib/hermes/inbox-context-modal.mjs";
 import {
   conversationActivityAt,
   createInboxRequestGuard,
@@ -185,30 +185,47 @@ export default function InboxPage() {
   const [resolutionText, setResolutionText] = useState("");
   const [toast, setToast] = useState(null);
   const [contextOpenFor, setContextOpenFor] = useState("");
+  const [compactContext, setCompactContext] = useState(false);
   const contextPanelRef = useRef(null);
   const contextToggleRef = useRef(null);
   const inboxListRef = useRef(null);
   const chatPanelRef = useRef(null);
+  const focusRequestRef = useRef(0);
+  const selectedIdRef = useRef(selectedId);
+  const selectionGenerationRef = useRef(0);
+  const scheduleContextFocus = useCallback((destination) => {
+    if (typeof document === "undefined" || !document.hasFocus()) return;
+    const active = document.activeElement;
+    const target = destination();
+    const generation = selectionGenerationRef.current;
+    const request = ++focusRequestRef.current;
+    requestAnimationFrame(() => {
+      if (!document.hasFocus() || focusRequestRef.current !== request || selectionGenerationRef.current !== generation) return;
+      if (document.activeElement !== active && document.activeElement !== document.body) return;
+      if (target && destination() === target && target.isConnected) target.focus({ preventScroll: true });
+    });
+  }, []);
   const contextVisible = Boolean(conversation && contextOpenFor && contextOpenFor === selectedId);
   const closeContext = useCallback((restoreFocus = true) => {
+    const focusInside = typeof document !== "undefined" && contextPanelRef.current?.contains(document.activeElement);
+    const shouldFocus = typeof document !== "undefined" && document.hasFocus() && (focusInside || (restoreFocus && document.activeElement === contextToggleRef.current));
     setContextOpenFor("");
-    if (restoreFocus) requestAnimationFrame(() => contextToggleRef.current?.focus());
-    else requestAnimationFrame(() => contextPanelRef.current?.focus());
-  }, []);
-  useEffect(() => watchInboxContextBreakpoint({
-    media: window.matchMedia('(max-width: 1200px)'), document,
-    panel: () => contextPanelRef.current,
-    focusCompact: () => requestAnimationFrame(() => (contextToggleRef.current || (selectedIdRef.current ? chatPanelRef.current : inboxListRef.current))?.focus()),
-  }), []);
+    if (shouldFocus) scheduleContextFocus(() => contextToggleRef.current || chatPanelRef.current || inboxListRef.current);
+  }, [scheduleContextFocus]);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1200px)');
+    const update = () => { setCompactContext(media.matches); closeContext(false); };
+    setCompactContext(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [closeContext]);
   useEffect(() => {
     if (!contextVisible || !contextPanelRef.current) return;
     const media = window.matchMedia('(max-width: 1200px)');
-    if (!media.matches) { closeContext(false); return; }
+    if (!media.matches) return;
     return activateInboxContextModal({ panel: contextPanelRef.current, document, media, close: closeContext });
   }, [contextVisible, closeContext]);
   const messagesEndRef = useRef(null);
-  const selectedIdRef = useRef(selectedId);
-  const selectionGenerationRef = useRef(0);
   const listRequestsRef = useRef(null);
   if (!listRequestsRef.current) listRequestsRef.current = createInboxRequestGuard();
   const detailRequestsRef = useRef(null);
@@ -219,10 +236,13 @@ export default function InboxPage() {
   const setSelectedId = useCallback((value) => {
     const id = typeof value === "function" ? value(selectedIdRef.current) : value;
     if (id === selectedIdRef.current) return;
+    const focusInside = typeof document !== "undefined" && document.hasFocus() && contextPanelRef.current?.contains(document.activeElement);
+    focusRequestRef.current += 1;
     setContextOpenFor("");
     // Invalidate synchronously, including A -> B -> A before requests settle.
     selectedIdRef.current = id;
     selectionGenerationRef.current += 1;
+    if (focusInside) scheduleContextFocus(() => id ? chatPanelRef.current : inboxListRef.current);
     detailRequestsRef.current.invalidate();
     olderRequestsRef.current.invalidate();
     setConversation(null);
@@ -236,7 +256,7 @@ export default function InboxPage() {
     setMessagePage(1);
     setMessagePages(1);
     updateSelectedId(id);
-  }, []);
+  }, [scheduleContextFocus]);
 
   const loadConversations = useCallback(async (quiet = false) => {
     const requests = listRequestsRef.current;
@@ -681,7 +701,7 @@ export default function InboxPage() {
   );
 
   return (
-    <div className={`crm-inbox ${selectedId ? "has-selection" : ""}`}>
+    <div className={`crm-inbox ${selectedId ? "has-selection" : ""}${contextVisible ? "" : " is-desktop-context-hidden"}`}>
       <aside className="crm-inbox-list" ref={inboxListRef} tabIndex={-1}>
         <header className="crm-inbox-list-header">
           <div>
@@ -836,9 +856,9 @@ export default function InboxPage() {
               </div>
               <div className="crm-chat-actions">
                 <button type="button" className="crm-icon-button crm-context-toggle" ref={contextToggleRef}
-                  aria-label="Ver contexto de la conversación" aria-controls="crm-inbox-context"
+                  aria-label={contextVisible ? "Cerrar contexto de la conversación" : "Ver contexto de la conversación"} title={contextVisible ? "Cerrar contexto" : "Ver contexto"} aria-controls="crm-inbox-context"
                   aria-expanded={contextOpenFor === selectedId}
-                  onClick={() => { if (contextOpenFor === selectedId) closeContext(); else setContextOpenFor(selectedId); }}>
+                  onClick={() => { if (contextOpenFor === selectedId) closeContext(); else { focusRequestRef.current += 1; setContextOpenFor(selectedId); } }}>
                   <UserRound size={19} />
                 </button>
                 {conversation.status === "CLOSED" ? (
@@ -1142,7 +1162,7 @@ export default function InboxPage() {
         ) : null}
       </section>
 
-      <aside id="crm-inbox-context" ref={contextPanelRef} className={`crm-context-panel${contextVisible ? " is-open" : ""}`} aria-label="Contexto de la conversación" role={contextVisible ? "dialog" : undefined} aria-modal={contextVisible ? "true" : undefined} tabIndex={0}>
+      <aside id="crm-inbox-context" ref={contextPanelRef} className={`crm-context-panel${contextVisible ? " is-open" : ""}`} aria-label="Contexto de la conversación" role={contextVisible && compactContext ? "dialog" : undefined} aria-modal={contextVisible && compactContext ? "true" : undefined} tabIndex={0}>
         <button type="button" className="crm-context-close crm-button is-secondary" onClick={() => closeContext()}>Cerrar contexto <X size={16} /></button>
         {conversation ? (
           <>

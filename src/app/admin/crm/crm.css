@@ -758,6 +758,12 @@
 .crm-context-panel { padding: 18px 15px; overflow-y: auto; overflow-x: hidden; border-left: 1px solid var(--crm-line); background: #fff; overflow-wrap: anywhere; }
 .crm-context-panel:focus-visible { outline: 2px solid var(--crm-brand); outline-offset: -2px; }
 .crm-context-toggle, .crm-context-close { display: none; }
+.crm-context-toggle { display: inline-flex; color: #235bc5; background: #eaf2ff; border: 1px solid #b9cdf2; }
+.crm-context-toggle[aria-expanded="true"] { background: #d5e5ff; border-color: #5485dd; }
+@media (min-width: 1201px) {
+  .crm-inbox.is-desktop-context-hidden { grid-template-columns: 320px minmax(0,1fr); }
+  .crm-context-panel:not(.is-open) { display: none; }
+}
 .crm-context-panel > section { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--crm-line); }
 .crm-context-panel .crm-origin-details, .crm-context-panel .crm-origin-details-head, .crm-context-panel .crm-origin-references, .crm-context-panel .crm-origin-references li { min-width: 0; }
 .crm-context-panel .crm-origin-details-head > *, .crm-context-panel .crm-origin-references li > * { max-width: 100%; overflow-wrap: anywhere; }

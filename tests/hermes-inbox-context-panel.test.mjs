@@ -26,14 +26,14 @@ test('long context values and controls fit within the panel', () => {
 test('small screens can open and close the context without replacing the conversation', () => {
   assert.match(page, /aria-controls="crm-inbox-context"\s+aria-expanded=\{contextOpenFor === selectedId\}/);
   assert.match(page, /Cerrar contexto/);
-  assert.match(page, /contextToggleRef\.current\?\.focus\(\)/);
+  assert.match(page, /contextToggleRef\.current \|\| chatPanelRef\.current/);
   assert.match(css, /\.crm-context-panel\.is-open\s*\{[^}]*position:\s*absolute;[^}]*width:\s*min\(100%, 360px\)/);
   assert.match(css, /\.crm-context-toggle\s*\{\s*display:\s*inline-flex;/);
   assert.match(css, /grid-template-columns:\s*320px minmax\(0,1fr\) 280px/);
   assert.match(css, /grid-template-columns:\s*300px minmax\(0,1fr\)/);
   assert.match(css, /grid-template-columns:\s*290px minmax\(0,1fr\)/);
   assert.match(page, /if \(contextOpenFor === selectedId\) closeContext\(\)/);
-  assert.match(page, /aria-modal=\{contextVisible \? "true" : undefined\}/);
+  assert.match(page, /aria-modal=\{contextVisible && compactContext \? "true" : undefined\}/);
   assert.match(css, /\.crm-reopen-button\s*\{\s*font-size:\s*0;/);
   assert.match(css, /@media \(max-width:1000px\)\s*\{\s*\.crm-inbox\s*\{[^}]*display:\s*block;/);
   assert.match(css, /\.crm-inbox\.has-selection \.crm-chat-panel\s*\{\s*transform:\s*translateX\(0\)/);

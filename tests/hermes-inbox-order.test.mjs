@@ -26,7 +26,7 @@ test('pagination recovers the 51 to 50 boundary without resetting filters or for
 // Runs the real page callbacks with synthetic API promises and a deterministic
 // hook scheduler. Capture before JSX: these are callback/state contract tests,
 // not browser rendering, authentication, or real-backend E2E evidence.
-function inboxHarness(api) {
+function inboxHarness(api, environment = {}) {
   const records = [];
   let cursor = 0;
   let snapshot;
@@ -58,7 +58,8 @@ function inboxHarness(api) {
         conversationPage, statusFilter, originFilter, priorityOnly, deferredSearch, toast,
         reply, sending, setReply, sendReply,
         setSelectedId, setStatusFilter, setOriginFilter, setPriorityOnly, setSearch,
-         setConversationPage, loadConversations, loadConversation, loadOlderMessages });
+         setConversationPage, loadConversations, loadConversation, loadOlderMessages,
+         closeContext, contextPanelRef, contextToggleRef, chatPanelRef, inboxListRef });
        return (\n    <div className={\`crm-inbox`);
   const compiled = ts.transpileModule(source, { compilerOptions: {
     jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
@@ -75,7 +76,7 @@ function inboxHarness(api) {
     '@/lib/hermes/incidents.mjs': { presentHermesIncident: () => null },
   };
   vm.runInNewContext(compiled, {
-    exports, URLSearchParams, window: { setTimeout() {} },
+    exports, URLSearchParams, window: { setTimeout() {} }, ...environment,
     __capture(value) { snapshot = value; return value; },
     require(name) { return deps[name] || {}; },
   });
@@ -83,6 +84,47 @@ function inboxHarness(api) {
   render();
   return { render, get state() { return snapshot; } };
 }
+
+test('real Inbox focus callbacks reject stale selections, blur and changed focus before animation frame', () => {
+  const frames = [];
+  const body = {};
+  const inside = {};
+  const other = {};
+  let focused = true;
+  const document = { activeElement: inside, body, hasFocus: () => focused };
+  const h = inboxHarness({}, { document, requestAnimationFrame: (fn) => frames.push(fn) });
+  let moved = 0;
+  const target = { isConnected: true, focus() { moved++; } };
+  h.state.contextPanelRef.current = { contains: (node) => node === inside };
+  h.state.contextToggleRef.current = target;
+  h.state.chatPanelRef.current = target;
+  h.state.inboxListRef.current = target;
+  h.state.closeContext();
+  document.activeElement = other;
+  frames.shift()();
+  assert.equal(moved, 0, 'does not steal focus moved elsewhere');
+  document.activeElement = inside;
+  h.state.closeContext(); focused = false; frames.shift()();
+  assert.equal(moved, 0, 'does not restore into a blurred document');
+  focused = true;
+  h.state.setSelectedId('a'); h.state.setSelectedId('b'); h.state.setSelectedId('a');
+  const [oldA, oldB, latestA] = frames.splice(0);
+  oldA(); oldB();
+  assert.equal(moved, 0, 'A-B-A does not revive stale destinations');
+  latestA();
+  assert.equal(moved, 1);
+  h.state.closeContext();
+  h.state.setSelectedId('');
+  frames.shift()();
+  assert.equal(moved, 1, 'closing a previous selection cannot refocus its toggle');
+  frames.shift()();
+  assert.equal(moved, 2, 'latest selection focuses its current destination');
+  document.activeElement = inside;
+  h.state.closeContext();
+  h.state.contextToggleRef.current = { isConnected: true, focus() { moved++; } };
+  frames.shift()();
+  assert.equal(moved, 2, 'a replaced destination is not focused by an old request');
+});
 
 function deferred() {
   let resolve, reject;

@@ -5,7 +5,6 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import { readFile, cp, mkdir, mkdtemp, symlink, writeFile, realpath } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 import { spawn } from 'node:child_process';
-import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const root = resolve(import.meta.dirname, '..');
@@ -34,7 +33,7 @@ const results = { mode: fixture ? 'fixture-browser-NOT-real-integration' : 'real
 const git = spawn('git', ['rev-parse', 'HEAD'], { cwd: root });
 for await (const chunk of git.stdout) results.head += chunk;
 results.head = results.head.trim();
-for (const file of ['src/app/admin/crm/inbox/page.jsx', 'src/lib/hermes/inbox-order.mjs', 'tests/hermes-inbox-order.test.mjs', 'scripts/inbox-local-harness.mjs']) {
+for (const file of ['src/app/admin/crm/inbox/page.jsx', 'src/app/admin/crm/crm.css', 'src/app/admin/crm/demo-theme.css', 'src/lib/hermes/inbox-context-modal.mjs', 'src/lib/hermes/inbox-order.mjs', 'tests/hermes-inbox-order.test.mjs', 'scripts/inbox-local-harness.mjs']) {
   results.sourceSha256[file] = createHash('sha256').update(await readFile(join(root, file))).digest('hex');
 }
 
@@ -46,21 +45,20 @@ app.use(express.json());
 let mailboxCode;
 const adminTokens = new Set();
 const operator = { id: 'inbox-local-operator', email: otp.CRM_OPERATOR_EMAIL, role: 'ADMIN', name: 'Operador ficticio' };
-const source = await readFile(join(root, 'backend/server.js'), 'utf8');
-const authSource = source.slice(source.indexOf('const crmOtpRecords = new Map();'), source.indexOf('async function sendAdminPasswordResetEmail'));
-assert.ok(authSource.includes("app.post('/api/crm/auth/verify-code'"), 'OTP source markers changed');
-const lockSource = source.slice(source.indexOf('function isLocked(map, key)'), source.indexOf('function clearAttempts(map, key)'));
-vm.runInNewContext(lockSource + authSource, {
-  app, ...otp, crypto: { randomUUID },
-  process: { env: { CRM_OTP_HASH_SECRET: randomBytes(32).toString('hex'), CRM_HERMES_PROOF_SECRET: secret } },
-  console, Buffer, Date,
-  transporter: { async sendMail({ html }) { mailboxCode = html.match(/>(\d{8})<\/p>/)?.[1]; assert.ok(mailboxCode); } },
-  escapeHtml: (value) => value,
-  getClientIp: () => '127.0.0.1',
-  safeStringEqual: (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b)),
+const { createCrmAuthRouter } = require('./crmAuthRoutes.js');
+let savedHash;
+app.use('/api/crm/auth', createCrmAuthRouter({
+  hashSecret: () => 'fixture-otp-secret', proofSecret: () => secret,
+  store: {
+    async request({ hash }) { savedHash = hash; return hash ? 'sent' : 'ignored'; },
+    async verify({ candidateHash }) { if (!savedHash || candidateHash !== savedHash) return 'invalid'; savedHash = null; return 'verified'; },
+    async revoke() { savedHash = null; },
+  },
+  async sendCode({ code }) { mailboxCode = code; },
   createAdminSession() { const token = randomBytes(32).toString('hex'); adminTokens.add(token); return token; },
-});
-app.get('/api/admin/profile', (req, res) => adminTokens.has(req.headers.authorization?.replace('Bearer ', '')) ? res.json(operator) : res.sendStatus(401));
+}));
+app.get('/api/admin/profile', (req, res) => adminTokens.has(req.headers.authorization?.replace('Bearer ', '')) ? res.json({ user: operator, expiresAt: Date.now() + 3600000 }) : res.sendStatus(401));
+app.post('/api/admin/activity', (req, res) => adminTokens.has(req.headers.authorization?.replace('Bearer ', '')) ? res.json({ expiresAt: Date.now() + 3600000 }) : res.sendStatus(401));
 app.post('/api/admin/logout', (_req, res) => res.json({ success: true }));
 const servers = [];
 const listen = (server, port) => new Promise((ok, fail) => { const s = server.listen(port, '127.0.0.1', () => { servers.push(s); ok(); }); s.on('error', fail); });
@@ -83,9 +81,15 @@ if (fixture) {
     const expected = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
     if (sig !== expected) return res.sendStatus(401);
     const token = randomBytes(32).toString('hex'); tokens.add(token);
-    return res.json({ accessToken: token, user: operator });
+    return res.json({ accessToken: token, refreshToken: randomBytes(32).toString('hex'), expiresAt: new Date(Date.now() + 3600000).toISOString(), user: operator });
+  });
+  nest.post('/auth/web/refresh', (_req, res) => {
+    const token = randomBytes(32).toString('hex'); tokens.add(token);
+    res.json({ accessToken: token, refreshToken: randomBytes(32).toString('hex'), expiresAt: new Date(Date.now() + 3600000).toISOString(), user: operator });
   });
   nest.use((req, res, next) => tokens.has(req.headers.authorization?.replace('Bearer ', '')) ? next() : res.sendStatus(401));
+  nest.get('/auth/web/session', (_req, res) => res.json({ active: true, expiresAt: new Date(Date.now() + 3600000).toISOString() }));
+  nest.post('/auth/web/activity', (_req, res) => res.json({ active: true, expiresAt: new Date(Date.now() + 3600000).toISOString() }));
   nest.get('/auth/profile', (_req, res) => res.json(operator));
   nest.get('/conversations/events', (_req, res) => { res.setHeader('content-type', 'text/event-stream'); res.write(': fixture\n\n'); });
   nest.get('/conversations', (req, res) => {
@@ -124,12 +128,13 @@ try {
   next = spawn(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'dev', '--hostname', '127.0.0.1', '--port', '3310'], { cwd: stage, env, stdio: ['ignore', 'pipe', 'pipe'] });
   next.stdout.on('data', (data) => { serverLog += data; }); next.stderr.on('data', (data) => { serverLog += data; });
   for (let attempt = 0; ; attempt++) {
-    try { const response = await fetch('http://127.0.0.1:3310/admin/crm/login/'); if (response.ok) break; } catch {}
+    try { const response = await fetch('http://127.0.0.1:3310/admin/crm/login/', { signal: AbortSignal.timeout(10000) }); if (response.ok) break; } catch {}
     if (attempt >= 90 || next.exitCode !== null) throw new Error(`Next failed: ${serverLog.slice(-2500)}`);
     await new Promise((ok) => setTimeout(ok, 1000));
   }
   browser = await puppeteer.launch({ headless: true });
   const page = await browser.newPage();
+  page.on('pageerror', (error) => { results.pageErrors ??= []; results.pageErrors.push(error.message); });
   page.on('response', (response) => {
     const path = new URL(response.url()).pathname;
     if (path.startsWith('/api/hermes/')) results.proxyResponses.push({ path, status: response.status() });
@@ -165,6 +170,7 @@ try {
   assert.equal(count, 50);
   results.checks.push('Desktop authenticated Inbox renders first 50 conversations');
   if (fixture) {
+    if (!process.argv.includes('--context-only')) {
     await page.click('.crm-origin-pagination button:last-child');
     await page.waitForFunction(() => document.querySelector('.crm-origin-pagination span')?.textContent === '2 de 2' && document.querySelectorAll('.crm-conversation-list button').length === 13);
     assert.match(await page.$eval('.crm-conversation-list button strong', (n) => n.textContent), /051/);
@@ -187,9 +193,62 @@ try {
     results.checks.push('Priority filter empty state is displayed');
     await page.click('.crm-inbox-filters button[aria-pressed]');
     await page.waitForFunction(() => document.querySelectorAll('.crm-conversation-list button').length === 50);
+    }
     await page.focus('.crm-conversation-list button'); await page.keyboard.press('Enter');
-    await page.waitForSelector('.crm-chat-header');
+    try { await page.waitForSelector('.crm-chat-header'); }
+    catch (error) { results.detailDiagnostic = await page.evaluate(() => document.body.innerText.slice(0, 2000)); throw error; }
     results.checks.push('Conversation selected with keyboard Enter');
+    const toggle = '.crm-context-toggle';
+    const panel = '#crm-inbox-context';
+    assert.equal(await page.$eval(toggle, el => el.getAttribute('aria-expanded')), 'false');
+    assert.equal(await page.$eval(panel, el => getComputedStyle(el).display), 'none');
+    const wide = await page.$eval('.crm-chat-panel', el => el.getBoundingClientRect().width);
+    await page.focus(toggle); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('.crm-context-toggle')?.getAttribute('aria-expanded') === 'true');
+    const contextText = await page.$eval(panel, el => el.innerText);
+    assert.match(contextText, /Contacto ficticio 001/);
+    assert.ok(await page.$eval('.crm-chat-panel', el => el.getBoundingClientRect().width) < wide - 200);
+    assert.equal(await page.$eval(panel, el => el.getAttribute('role')), null);
+    await page.focus(toggle); await page.keyboard.press('Space');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#crm-inbox-context')).display === 'none');
+    assert.ok(Math.abs(await page.$eval('.crm-chat-panel', el => el.getBoundingClientRect().width) - wide) < 2);
+    // Exercise the real mounted component with a deferred frame and an intervening user focus.
+    await page.click(toggle); await page.focus(panel);
+    await page.evaluate(() => {
+      window.__contextRaf = window.requestAnimationFrame;
+      window.__contextFrames = [];
+      window.requestAnimationFrame = (fn) => { window.__contextFrames.push(fn); return 1; };
+      document.querySelector('.crm-context-toggle').click();
+    });
+    await page.waitForFunction(() => document.querySelector('.crm-context-toggle')?.getAttribute('aria-expanded') === 'false');
+    await page.focus('input[placeholder="Buscar contacto…"]');
+    await page.evaluate(() => {
+      window.requestAnimationFrame = window.__contextRaf;
+      for (const fn of window.__contextFrames) fn(performance.now());
+    });
+    assert.equal(await page.$eval('input[placeholder="Buscar contacto…"]', el => document.activeElement === el), true);
+    results.checks.push('Mounted Inbox deferred close does not steal focus moved to search');
+    await page.click(toggle); await page.focus(panel);
+    assert.equal(await page.$eval(panel, el => el.innerText), contextText);
+    await page.setViewport({ width: 1200, height: 1000 });
+    await page.waitForFunction(() => document.querySelector('.crm-context-toggle')?.getAttribute('aria-expanded') === 'false');
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.crm-context-toggle'));
+    await page.click(toggle);
+    await page.waitForFunction(() => document.querySelector('#crm-inbox-context')?.getAttribute('aria-modal') === 'true');
+    assert.equal(await page.$eval('.crm-chat-panel', el => el.inert), true);
+    assert.equal(await page.$eval('.crm-inbox-list', el => el.inert), true);
+    await page.keyboard.down('Shift'); await page.keyboard.press('Tab'); await page.keyboard.up('Shift');
+    assert.equal(await page.evaluate(() => document.querySelector('#crm-inbox-context').contains(document.activeElement)), true);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.querySelector('#crm-inbox-context').contains(document.activeElement)), true);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.crm-context-toggle') && document.querySelector('.crm-context-toggle').getAttribute('aria-expanded') === 'false');
+    assert.equal(await page.$eval('.crm-chat-panel', el => el.inert), false);
+    assert.equal(await page.$eval('.crm-inbox-list', el => el.inert), false);
+    await page.click(toggle); await page.setViewport({ width: 1201, height: 1000 });
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.crm-context-toggle') && document.querySelector('.crm-context-toggle').getAttribute('aria-expanded') === 'false');
+    results.checks.push('Desktop context defaults closed, keyboard toggle changes chat width, 1200/1201 focus and modal Escape');
+    if (!process.argv.includes('--context-only')) {
     const selectedName = await page.$eval('.crm-conversation-list button.is-active strong', (n) => n.textContent);
     const incoming = { id: 'new-synthetic-contact-message', content: 'Nuevo mensaje ficticio', sender: 'CONTACT', createdAt: new Date(now + 60000).toISOString() };
     chats[62].messages = [incoming]; history.get(chats[62].id).push(incoming);
@@ -197,9 +256,18 @@ try {
     await page.waitForFunction(() => document.querySelector('.crm-conversation-list button strong')?.textContent.includes('063'));
     assert.equal(await page.$eval('.crm-conversation-list button.is-active strong', (n) => n.textContent), selectedName);
     results.checks.push('New synthetic incoming message promotes a former page-two conversation globally while preserving selection');
+    }
   }
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.waitForSelector('[aria-label="Volver a conversaciones"]', { timeout: 60000 });
+  if (fixture) {
+    await page.click('.crm-context-toggle');
+    await page.waitForFunction(() => document.querySelector('#crm-inbox-context')?.getAttribute('aria-modal') === 'true');
+    assert.equal(await page.$eval('.crm-chat-panel', el => el.inert), true);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.crm-context-toggle'));
+    assert.equal(await page.$eval('.crm-chat-panel', el => el.inert), false);
+  }
   await page.screenshot({ path: join(evidence, 'inbox-mobile-chat.png'), fullPage: true });
   assert.ok(await page.$eval('body', (body) => body.scrollWidth <= window.innerWidth), 'No horizontal mobile overflow');
   await page.click('[aria-label="Volver a conversaciones"]');
