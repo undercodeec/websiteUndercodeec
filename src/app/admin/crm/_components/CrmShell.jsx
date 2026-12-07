@@ -9,10 +9,13 @@ import {
   BarChart3,
   BriefcaseBusiness,
   CalendarDays,
+  ChevronDown,
   ChevronRight,
   DatabaseZap,
+  Inbox,
   Lightbulb,
   LockKeyhole,
+  MessagesSquare,
   Send,
   LayoutDashboard,
   LogOut,
@@ -43,10 +46,9 @@ const NAV_ITEMS = [
   { href: "/admin/crm/calendario", label: "Calendario", icon: CalendarDays },
   { href: "/admin/crm/campanas", label: "Campañas", icon: Send },
   { href: "/admin/crm/administracion", label: "Administración", icon: BriefcaseBusiness },
-  { href: "/admin/crm/inbox", label: "WhatsApp Business", icon: SiWhatsapp, section: "Integraciones" },
-  { label: "Facebook", icon: SiFacebook, unavailable: true },
-  { label: "Instagram", icon: SiInstagram, unavailable: true },
-  { href: "/admin/crm/publicidad", label: "Google Ads", icon: SiGoogleads },
+  { label: "Comunicaciones", icon: MessagesSquare, group: "communications" },
+  { label: "WhatsApp Business", icon: SiWhatsapp, group: "whatsapp", section: "Integraciones" },
+  { href: "/admin/crm/publicidad", label: "Google Ads", icon: SiGoogleads, section: "Integraciones" },
   { href: "/admin/crm/configuracion/tarifas", label: "Tarifas y promociones", icon: Tags, adminOnly: true, section: "Configuración" },
 ];
 
@@ -62,6 +64,8 @@ export default function CrmShell({ children }) {
   const normalizedPathname = pathname?.replace(/\/+$/, "") || "/";
   const { user, logout } = useCrmSession();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [communicationsOpen, setCommunicationsOpen] = useState(true);
+  const [whatsappSettingsOpen, setWhatsappSettingsOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationItems, setNotificationItems] = useState([]);
   const [notificationTotal, setNotificationTotal] = useState(0);
@@ -139,6 +143,10 @@ export default function CrmShell({ children }) {
         notification.close();
       };
     }
+  }, [normalizedPathname]);
+
+  useEffect(() => {
+    if (normalizedPathname === "/admin/crm/inbox") setCommunicationsOpen(true);
   }, [normalizedPathname]);
 
   const loadNotifications = useCallback(async (showDesktopAlerts = false) => {
@@ -268,8 +276,9 @@ export default function CrmShell({ children }) {
 
   if (normalizedPathname === "/admin/crm/login") return children;
 
-  const current =
-    NAV_ITEMS.find((item) => navIsActive(normalizedPathname, item)) || NAV_ITEMS[0];
+  const current = normalizedPathname === "/admin/crm/inbox"
+    ? { label: "WhatsApp Business · Inbox" }
+    : NAV_ITEMS.find((item) => navIsActive(normalizedPathname, item)) || NAV_ITEMS[0];
   const notificationBadgeTotal = notificationTotal + unreadMessageIds.length;
 
   return (
@@ -302,18 +311,59 @@ export default function CrmShell({ children }) {
             return (
               <Fragment key={item.href || item.label}>
                 {item.section && <span className="crm-nav-label">{item.section}</span>}
-                {item.unavailable ? (
-                  <span className="crm-nav-entry is-unavailable" role="img" aria-label={`${item.label}: no disponible`} title={`${item.label}: no disponible`}>
-                    <Icon size={19} aria-hidden="true" />
-                    <span>{item.label} <small>No disponible</small></span>
-                    <LockKeyhole size={12} className="crm-nav-unavailable-badge" aria-hidden="true" />
-                  </span>
+                {item.group === "communications" ? (
+                  <div className="crm-nav-group">
+                    <button type="button" className={`crm-nav-entry crm-nav-parent ${normalizedPathname === "/admin/crm/inbox" ? "is-active" : ""}`} aria-label="Comunicaciones"
+                      aria-controls="crm-communications-menu" aria-expanded={communicationsOpen}
+                      onClick={() => setCommunicationsOpen((open) => !open)} title="Comunicaciones">
+                      <Icon size={19} aria-hidden="true" />
+                      <span>Comunicaciones</span>
+                      <ChevronDown size={16} className="crm-nav-chevron" aria-hidden="true" />
+                    </button>
+                    <div id="crm-communications-menu" className="crm-nav-submenu" hidden={!communicationsOpen}>
+                      <span className="crm-nav-entry crm-nav-child is-unavailable" role="status"
+                        aria-label="Todas las conversaciones: requiere desarrollar la bandeja multicanal" title="Requiere desarrollar la bandeja multicanal">
+                        <Inbox size={19} aria-hidden="true" />
+                        <span>Todas las conversaciones <small>Requiere desarrollo multicanal</small></span>
+                        <LockKeyhole size={12} className="crm-nav-unavailable-badge" aria-hidden="true" />
+                      </span>
+                      <Link href="/admin/crm/inbox" className={`crm-nav-entry crm-nav-child ${normalizedPathname === "/admin/crm/inbox" ? "is-active" : ""}`}
+                        aria-current={normalizedPathname === "/admin/crm/inbox" ? "page" : undefined}
+                        aria-label="WhatsApp Business: Inbox" title="WhatsApp Business: Inbox">
+                        <SiWhatsapp size={19} aria-hidden="true" />
+                        <span>WhatsApp Business</span>
+                      </Link>
+                      {[["Facebook", SiFacebook], ["Instagram", SiInstagram]].map(([label, ChannelIcon]) => (
+                        <span key={label} className="crm-nav-entry crm-nav-child is-unavailable" role="img"
+                          aria-label={`${label}: no disponible`} title={`${label}: no disponible`}>
+                          <ChannelIcon size={19} aria-hidden="true" />
+                          <span>{label} <small>No disponible</small></span>
+                          <LockKeyhole size={12} className="crm-nav-unavailable-badge" aria-hidden="true" />
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : item.group === "whatsapp" ? (
+                  <div className="crm-nav-group">
+                    <button type="button" className="crm-nav-entry crm-nav-parent"
+                      aria-label="Opciones de WhatsApp Business" aria-controls="crm-whatsapp-settings-menu"
+                      aria-expanded={whatsappSettingsOpen} onClick={() => setWhatsappSettingsOpen((open) => !open)}
+                      title="Opciones de WhatsApp Business">
+                      <Icon size={19} aria-hidden="true" />
+                      <span>WhatsApp Business</span>
+                      <ChevronDown size={16} className="crm-nav-chevron" aria-hidden="true" />
+                    </button>
+                    <div id="crm-whatsapp-settings-menu" className="crm-nav-submenu" hidden={!whatsappSettingsOpen}>
+                      <span className="crm-nav-entry crm-nav-child is-unavailable" role="status" aria-label="Más opciones de WhatsApp Business próximamente">Más opciones próximamente</span>
+                    </div>
+                  </div>
                 ) : (
                 <Link
                   href={item.href}
                   className={`crm-nav-entry ${active ? "is-active" : ""}`}
                   aria-current={active ? "page" : undefined}
-                  title={sidebarCollapsed ? item.label : undefined}
+                  aria-label={item.label}
+                  title={item.label}
                 >
                   <Icon size={19} aria-hidden="true" />
                   <span>{item.label}</span>
@@ -488,7 +538,7 @@ export default function CrmShell({ children }) {
           <div
             className={`crm-live-status ${realtimeConnected ? "is-realtime" : "is-reconnecting"}`}
             role="status"
-            aria-label={realtimeConnected ? "Inbox en tiempo real activo" : "Reconectando Inbox"}
+            aria-label={realtimeConnected ? "WhatsApp en tiempo real activo" : "Reconectando WhatsApp"}
           >
             <i aria-hidden="true" />
             <span>{realtimeConnected ? "Tiempo real activo" : "Reconectando…"}</span>
