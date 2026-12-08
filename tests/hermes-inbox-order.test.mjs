@@ -23,6 +23,26 @@ test('pagination recovers the 51 to 50 boundary without resetting filters or for
   assert.equal(inboxPageWithinTotal(3, 2), 2);
 });
 
+test('origin selector stays disabled and explains the unavailable Hermes list filter accessibly', () => {
+  const source = readFileSync(new URL('../src/app/admin/crm/inbox/page.jsx', import.meta.url), 'utf8');
+  const tree = ts.createSourceFile('page.jsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const attributes = (node) => node.attributes.properties.filter(ts.isJsxAttribute);
+  const attribute = (node, name) => attributes(node).find((item) => item.name.text === name);
+  let selector;
+  let explanation;
+  const visit = (node) => {
+    if (ts.isJsxOpeningElement(node) && node.tagName.getText(tree) === 'select' && attribute(node, 'aria-describedby')?.initializer?.text === 'crm-inbox-origin-explanation') selector = node;
+    if (ts.isJsxOpeningElement(node) && node.tagName.getText(tree) === 'small' && attribute(node, 'id')?.initializer?.text === 'crm-inbox-origin-explanation') explanation = node.parent;
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  assert.ok(selector, 'origin selector must reference its explanation');
+  assert.ok(attribute(selector, 'disabled'), 'origin selector must be disabled');
+  assert.equal(attribute(selector, 'onChange'), undefined, 'origin cannot change filters');
+  assert.match(selector.parent.parent.getText(tree), /<span className="crm-sr-only">Origen<\/span>/);
+  assert.match(explanation?.getText(tree) || '', /Hermes aún no admite este filtro en la lista de conversaciones/);
+});
+
 // Runs the real page callbacks with synthetic API promises and a deterministic
 // hook scheduler. Capture before JSX: these are callback/state contract tests,
 // not browser rendering, authentication, or real-backend E2E evidence.
@@ -54,8 +74,8 @@ function inboxHarness(api) {
     .replace('  if (listLoading && !conversations.length) {', `
       return __capture({ selectedId, conversation, messages, transfer, detailError,
         detailLoading, loadingOlder, listError, listLoading, conversations, listMeta,
-        conversationPage, statusFilter, originFilter, priorityOnly, deferredSearch, toast,
-        setSelectedId, setStatusFilter, setOriginFilter, setPriorityOnly, setSearch,
+        conversationPage, statusFilter, priorityOnly, deferredSearch, toast,
+        setSelectedId, setStatusFilter, setPriorityOnly, setSearch,
         setConversationPage, loadConversations, loadConversation, loadOlderMessages });
       if (listLoading && !conversations.length) {`);
   const compiled = ts.transpileModule(source, { compilerOptions: {
@@ -96,7 +116,7 @@ test('real Inbox callbacks preserve selection across polling reorder and reload 
   await h.state.loadConversations(true); h.render();
   assert.equal(h.state.selectedId, 'b');
   assert.deepEqual(Array.from(h.state.conversations, ({ id }) => id), ['b', 'a']);
-  h.state.setStatusFilter('ACTIVE'); h.state.setOriginFilter('synthetic-origin');
+  h.state.setStatusFilter('ACTIVE');
   h.state.setPriorityOnly(true); h.state.setSearch('Synthetic');
   h.state.setConversationPage(2); h.render();
   response = { data: [], total: 50, totalPages: 1 };
@@ -107,7 +127,7 @@ test('real Inbox callbacks preserve selection across polling reorder and reload 
   await h.state.loadConversations(true); h.render();
   assert.equal(calls.at(-1).page, 1);
   assert.equal(calls.at(-1).status, 'ACTIVE');
-  assert.equal(calls.at(-1).origin, 'synthetic-origin');
+  assert.equal(Object.hasOwn(calls.at(-1), 'origin'), false, 'unsupported origin must not be sent to Hermes');
   assert.equal(calls.at(-1).query, 'Synthetic');
   assert.equal(calls.at(-1).priorityOnly, true);
   assert.equal(h.state.listMeta.total, 50);

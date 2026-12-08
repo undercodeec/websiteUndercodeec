@@ -165,7 +165,6 @@ export default function InboxPage() {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim());
   const [statusFilter, setStatusFilter] = useState("");
-  const [originFilter, setOriginFilter] = useState("");
   const [conversationPage, setConversationPage] = useState(1);
   const [priorityOnly, setPriorityOnly] = useState(initialPriority);
   const [listLoading, setListLoading] = useState(true);
@@ -222,7 +221,6 @@ export default function InboxPage() {
         limit: 50,
         query: deferredSearch,
         status: statusFilter,
-        origin: originFilter,
         priorityOnly: priorityOnly || "",
       });
       if (!requests.isCurrent(requestVersion)) return;
@@ -246,7 +244,7 @@ export default function InboxPage() {
     } finally {
       if (requests.isCurrent(requestVersion)) setListLoading(false);
     }
-  }, [conversationPage, deferredSearch, originFilter, priorityOnly, statusFilter, setSelectedId]);
+  }, [conversationPage, deferredSearch, priorityOnly, statusFilter, setSelectedId]);
 
   const loadConversation = useCallback(async (id, quiet = false) => {
     if (id !== selectedIdRef.current) return;
@@ -691,7 +689,7 @@ export default function InboxPage() {
             </label>
             <label>
               <span className="crm-sr-only">Origen</span>
-              <select value={originFilter} onChange={(event) => { setOriginFilter(event.target.value); setConversationPage(1); setSelectedId(''); }}>
+              <select defaultValue="" disabled aria-describedby="crm-inbox-origin-explanation">
                 <option value="">Todos los orígenes</option>
                 {ORIGIN_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
@@ -705,6 +703,7 @@ export default function InboxPage() {
               <AlertTriangle size={15} />Prioridad
             </button>
           </div>
+          <small id="crm-inbox-origin-explanation">Filtro por origen no disponible: Hermes aún no admite este filtro en la lista de conversaciones.</small>
         </div>
 
         <div className="crm-inbox-list-meta">
