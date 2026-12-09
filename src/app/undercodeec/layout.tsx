@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description:
       "Agencia digital especializada en desarrollo web, apps móviles, software a medida y SEO.",
     url: `${SITE_URL}/undercodeec/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [

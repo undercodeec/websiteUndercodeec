@@ -100,7 +100,7 @@ test("uses the root site's hero, logo, navigation, and service submenus", async 
     /searchParams\.set\("embed_domain", window\.location\.host\)/,
   );
 
-  assert.match(page, /<img[^>]+src="\/assets\/img\/undercode-logo-256\.webp"[^>]+alt="Undercodeec"/);
+  assert.match(page, /<img[^>]+src="\/assets\/img\/undercode-logo-256\.webp"[^>]+alt="Undercode"/);
   assert.match(
     page,
     /Diseño de Páginas<\/h1>[\s\S]*Web Profesional<\/h1>[\s\S]*a Medida<\/h1>/,
@@ -241,7 +241,7 @@ test("replaces the awards block with the root site's two-column plans content", 
 
   const plansSection = page.slice(plansStart, plansEnd);
   assert.match(plansSection, />Planes</);
-  assert.match(plansSection, /Únase a Undercodeec/);
+  assert.match(plansSection, /Únase a Undercode/);
   assert.match(plansSection, /Reserva una llamada introductoria de 15 minutos/);
   assert.match(plansSection, /¿Qué tipo de proyecto planificas\?/);
   assert.equal((plansSection.match(/offbrand-plan-column/g) ?? []).length, 2);
@@ -279,7 +279,7 @@ test("maps the landing-primary export exclusively to the root route", async () =
   assert.equal(humanResourcesResponse.status, 404);
   assert.match(
     page,
-    /<title>Undercodeec \| Diseño Web, Apps, Software y SEO<\/title>/,
+    /<title>Undercode \| Diseño Web, Apps, Software y SEO<\/title>/,
   );
   assert.match(page, /Diseño de Páginas/i);
   assert.match(page, /Web Profesional/i);

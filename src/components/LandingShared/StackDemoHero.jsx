@@ -26,8 +26,8 @@ const HERO_HTML = String.raw`
     <div class="gradient-blur"><div></div><div></div><div></div></div>
     <div class="text-layers" style="opacity: 1; translate: none; rotate: none; scale: none; transform: translate(0px, 0%);">
       <div class="first_section_content">
-        <h1 class="hero_heading absolute sharp mobileonly">Trabaja con Undercodeec</h1>
-        <h1 class="hero_heading absolute sharp desktoponly" style="--text-x: 50%; --text-y: 50%;">Trabaja con Undercodeec</h1>
+        <h1 class="hero_heading absolute sharp mobileonly">Trabaja con Undercode</h1>
+        <h1 class="hero_heading absolute sharp desktoponly" style="--text-x: 50%; --text-y: 50%;">Trabaja con Undercode</h1>
       </div>
     </div>
   </div>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
-  title: "Marketing Digital para tu Negocio | SEO, Redes Sociales y Publicidad - Undercodeec",
+  title: "Marketing Digital para tu Negocio | SEO, Redes Sociales y Publicidad - Undercode",
   description:
     "Agencia de marketing digital. Servicios de SEO, posicionamiento web, gestión de redes sociales, publicidad en Google Ads y Meta Ads. Aumenta tus ventas con estrategias de inbound marketing y análisis SEO de precisión para empresas y pequeños negocios.",
   keywords: [
@@ -43,11 +43,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Marketing Digital para tu Negocio | Undercodeec",
+    title: "Marketing Digital para tu Negocio | Undercode",
     description:
       "Potenciamos tu marca con estrategias de marketing digital, SEO, redes sociales y campañas publicitarias orientadas a resultados.",
     url: `${SITE_URL}/marketing-para-tu-negocio/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Marketing digital, SEO y publicidad online - Undercodeec",
+        alt: "Marketing digital, SEO y publicidad online - Undercode",
       },
     ],
   },
@@ -118,10 +118,10 @@ const faqJsonLd = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "¿Cuánto cuesta una campaña de marketing digital con Undercodeec?",
+      name: "¿Cuánto cuesta una campaña de marketing digital con Undercode?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Una campaña de marketing digital con Undercodeec cuesta desde 300 USD mensuales para pymes en planes básicos de SEO y redes sociales, hasta 10.000 USD para estrategias integrales con SEO técnico, Google Ads, Meta Ads y gestión avanzada de contenidos. El presupuesto se ajusta a tus objetivos, sector y mercado.",
+        text: "Una campaña de marketing digital con Undercode cuesta desde 300 USD mensuales para pymes en planes básicos de SEO y redes sociales, hasta 10.000 USD para estrategias integrales con SEO técnico, Google Ads, Meta Ads y gestión avanzada de contenidos. El presupuesto se ajusta a tus objetivos, sector y mercado.",
       },
     },
     {

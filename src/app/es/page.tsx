@@ -14,7 +14,7 @@ const structuredData = {
   "@type": "WebPage",
   "@id": "https://undercode.lat/es/#webpage",
   url: "https://undercode.lat/es/",
-  name: "Diseño web España | Desarrollo web Madrid, Barcelona y Valencia | Undercodeec",
+  name: "Diseño web España | Desarrollo web Madrid, Barcelona y Valencia | Undercode",
   description:
     "Diseño web, desarrollo web, ecommerce, aplicaciones, software a medida y posicionamiento en Google para empresas en España.",
   inLanguage: "es-ES",

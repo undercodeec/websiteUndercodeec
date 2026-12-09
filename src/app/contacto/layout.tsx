@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
-  title: "Contacto | Agencia de Desarrollo Web en Quito - Undercodeec",
+  title: "Contacto | Agencia de Desarrollo Web en Quito - Undercode",
   description:
     "Contáctanos para solicitar tu presupuesto de diseño web, aplicaciones móviles o posicionamiento SEO. Atendemos desde Quito - Sangolquí, Valle de los Chillos, a todo Ecuador. Respuesta en 24 horas.",
   keywords: [
@@ -31,11 +31,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Contacto | Agencia de Desarrollo Web en Quito - Undercodeec",
+    title: "Contacto | Agencia de Desarrollo Web en Quito - Undercode",
     description:
       "Solicita tu presupuesto de diseño web, apps móviles o SEO. Atendemos desde Quito a todo Ecuador con respuesta en 24 horas.",
     url: `${SITE_URL}/contacto/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_EC",
     images: [
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Contacto Undercodeec - Quito, Ecuador",
+        alt: "Contacto Undercode - Quito, Ecuador",
       },
     ],
   },
@@ -63,7 +63,7 @@ const localBusinessJsonLd = {
   "@type": "LocalBusiness",
   "@id": `${SITE_URL}/contacto/#localbusiness-quito`,
   name: "UNDER CODEEC - Agencia de Desarrollo Web en Quito",
-  alternateName: "Undercodeec Quito",
+  alternateName: "Undercode Quito",
   image: `${SITE_URL}/assets/img/undercode-logo.png`,
   logo: `${SITE_URL}/assets/img/undercode-logo.png`,
   url: `${SITE_URL}/contacto/`,

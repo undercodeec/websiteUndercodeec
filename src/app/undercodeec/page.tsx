@@ -11,7 +11,7 @@ export default function UnderCodeecPage() {
         <PrimaryHeader />
         <main>
           <PrimaryPageHero
-            label="Undercodeec: soluciones digitales que hacen avanzar negocios"
+            label="Undercode: soluciones digitales que hacen avanzar negocios"
             lines={["Ideas digitales", "hechas para", "avanzar"]}
             topMeta="Estrategia / Diseño / Tecnología"
             summary="Diseñamos sitios web, aplicaciones, software y estrategias digitales que conectan objetivos de negocio con experiencias útiles."

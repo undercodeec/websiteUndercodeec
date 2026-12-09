@@ -12,7 +12,7 @@ export default function BlogPage() {
         <PrimaryHeader />
         <main className="blog-page style-5">
           <PrimaryPageHero
-            label="Blog Undercodeec sobre tecnología, inteligencia artificial y crecimiento digital"
+            label="Blog Undercode sobre tecnología, inteligencia artificial y crecimiento digital"
             lines={["Ideas para", "entender lo", "que viene"]}
             topMeta="Ideas / Tecnología / Negocios"
             summary="Análisis, guías y perspectivas para tomar mejores decisiones sobre software, inteligencia artificial y crecimiento digital."

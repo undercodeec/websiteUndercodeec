@@ -45,7 +45,7 @@ export default function DisintegrateDemo() {
       <div className="dissolve-stack">
         <div className="dissolve-card card-a">
           <span className="card-label">EFECTOS PREMIUM</span>
-          <h3>Undercodeec</h3>
+          <h3>Undercode</h3>
           <p>Diseño que desafía la gravedad</p>
         </div>
         <div className="dissolve-card card-b">

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
-  title: "Servicios | Desarrollo Web, Apps Móviles, Software y SEO - Undercodeec",
+  title: "Servicios | Desarrollo Web, Apps Móviles, Software y SEO - Undercode",
   description:
-    "Catálogo de servicios digitales de Undercodeec: diseño y desarrollo web profesional, aplicaciones móviles Android e iOS, software empresarial a medida (CRM, ERP, facturación electrónica), posicionamiento SEO y marketing digital.",
+    "Catálogo de servicios digitales de Undercode: diseño y desarrollo web profesional, aplicaciones móviles Android e iOS, software empresarial a medida (CRM, ERP, facturación electrónica), posicionamiento SEO y marketing digital.",
   keywords: [
     "servicios de desarrollo web",
     "servicios agencia digital",
@@ -35,11 +35,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Servicios Digitales | Undercodeec",
+    title: "Servicios Digitales | Undercode",
     description:
       "Desarrollo web, apps móviles Android e iOS, software a medida (CRM, ERP, facturación electrónica), marketing digital y SEO.",
     url: `${SITE_URL}/servicios/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Servicios Undercodeec",
+        alt: "Servicios Undercode",
       },
     ],
   },
@@ -65,7 +65,7 @@ const breadcrumbJsonLd = {
 const itemListJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Servicios digitales de Undercodeec",
+  name: "Servicios digitales de Undercode",
   itemListOrder: "https://schema.org/ItemListUnordered",
   numberOfItems: 4,
   itemListElement: [
@@ -103,10 +103,10 @@ const faqJsonLd = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "¿Qué servicios digitales ofrece Undercodeec?",
+      name: "¿Qué servicios digitales ofrece Undercode?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Undercodeec ofrece cuatro servicios digitales principales: (1) Diseño y desarrollo de páginas web profesionales, (2) Desarrollo de aplicaciones móviles Android e iOS, (3) Software empresarial a medida — CRM, ERP, facturación electrónica, control de inventarios y e-commerce —, y (4) Marketing digital y posicionamiento SEO con campañas de Google Ads y Meta Ads.",
+        text: "Undercode ofrece cuatro servicios digitales principales: (1) Diseño y desarrollo de páginas web profesionales, (2) Desarrollo de aplicaciones móviles Android e iOS, (3) Software empresarial a medida — CRM, ERP, facturación electrónica, control de inventarios y e-commerce —, y (4) Marketing digital y posicionamiento SEO con campañas de Google Ads y Meta Ads.",
       },
     },
     {
@@ -119,10 +119,10 @@ const faqJsonLd = {
     },
     {
       "@type": "Question",
-      name: "¿Cuál es el rango de precios de los servicios de Undercodeec?",
+      name: "¿Cuál es el rango de precios de los servicios de Undercode?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Los precios de Undercodeec son: páginas web profesionales desde 500 USD, aplicaciones móviles desde 2.000 USD, software empresarial a medida desde 1.500 USD y planes de marketing digital y SEO desde 300 USD mensuales. Todos los presupuestos son personalizados según los requisitos del proyecto.",
+        text: "Los precios de Undercode son: páginas web profesionales desde 500 USD, aplicaciones móviles desde 2.000 USD, software empresarial a medida desde 1.500 USD y planes de marketing digital y SEO desde 300 USD mensuales. Todos los presupuestos son personalizados según los requisitos del proyecto.",
       },
     },
     {

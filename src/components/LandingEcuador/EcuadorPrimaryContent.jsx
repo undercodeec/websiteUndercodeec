@@ -157,7 +157,7 @@ export default function EcuadorPrimaryContent({ faqs, services, plans, includedR
             <article className={styles.serviceCard} data-ecuador-reveal key={service.title}>
               <div className={styles.cardMeta}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
-                <span>Undercodeec</span>
+                <span>Undercode</span>
               </div>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
@@ -281,7 +281,7 @@ export default function EcuadorPrimaryContent({ faqs, services, plans, includedR
           number="08"
           eyebrow="Incluye"
           id="incluye-title"
-          title="Qué incluye trabajar con Undercodeec."
+          title="Qué incluye trabajar con Undercode."
           copy="Cada proyecto define sus detalles técnicos y comerciales en una propuesta personalizada."
         />
         <div className={styles.tableWrap} data-ecuador-reveal>

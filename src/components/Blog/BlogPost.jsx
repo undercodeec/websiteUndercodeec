@@ -39,7 +39,7 @@ export default function BlogPost({ post }) {
         />
         <figcaption>
           <span>{post.category}</span>
-          <span>Undercodeec Journal</span>
+          <span>Undercode Journal</span>
         </figcaption>
       </figure>
 
@@ -50,7 +50,7 @@ export default function BlogPost({ post }) {
             <time dateTime={post.datePublished || undefined}>{post.date}</time>
             <p>Escrito por</p>
             <span itemProp="author" itemScope itemType="https://schema.org/Organization">
-              <span itemProp="name">{post.author?.name || "Equipo Undercodeec"}</span>
+              <span itemProp="name">{post.author?.name || "Equipo Undercode"}</span>
             </span>
             <p>Categoría</p>
             <span itemProp="articleSection">{post.category}</span>

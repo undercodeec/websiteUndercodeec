@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
-  title: "Desarrollo de Aplicaciones Móviles | Apps Android e iOS - Undercodeec",
+  title: "Desarrollo de Aplicaciones Móviles | Apps Android e iOS - Undercode",
   description:
     "Empresa de desarrollo de aplicaciones móviles. Creamos apps nativas y multiplataforma para Android e iOS. Diseño UI/UX, apps de e-commerce, delivery, gestión empresarial y más. Presupuesto personalizado para tu proyecto.",
   keywords: [
@@ -43,11 +43,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Desarrollo de Aplicaciones Móviles | Undercodeec",
+    title: "Desarrollo de Aplicaciones Móviles | Undercode",
     description:
       "Creamos aplicaciones móviles innovadoras para Android e iOS. Diseño intuitivo, alto rendimiento y experiencias móviles que generan impacto.",
     url: `${SITE_URL}/aplicaciones-moviles/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Desarrollo de aplicaciones móviles Android e iOS - Undercodeec",
+        alt: "Desarrollo de aplicaciones móviles Android e iOS - Undercode",
       },
     ],
   },

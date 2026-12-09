@@ -11,7 +11,7 @@ import "@/styles/globals.css";
 import "@/styles/primary-system.css";
 
 export const metadata: Metadata = {
-  title: "Undercodeec - Diseño y Desarrollo de Páginas Web Profesional",
+  title: "Undercode - Diseño y Desarrollo de Páginas Web Profesional",
   description: "Expertos en diseño y desarrollo de páginas web profesionales, aplicaciones móviles y posicionamiento SEO. Impulsamos la transformación digital de tu negocio.",
   keywords: [
     "diseño de páginas web",
@@ -47,10 +47,10 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Undercodeec - Diseño Web Profesional y Desarrollo a Medida",
+    title: "Undercode - Diseño Web Profesional y Desarrollo a Medida",
     description: "Servicios expertos en diseño web, desarrollo de aplicaciones móviles y posicionamiento SEO orientados a resultados.",
     url: "https://undercode.lat/",
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -58,24 +58,24 @@ export const metadata: Metadata = {
         url: "https://undercode.lat/assets/img/undercode-logo.png",
         width: 512,
         height: 512,
-        alt: "Undercodeec - Agencia digital de diseño web, apps móviles y SEO",
+        alt: "Undercode - Agencia digital de diseño web, apps móviles y SEO",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Undercodeec - Diseño Web Profesional y Desarrollo a Medida",
+    title: "Undercode - Diseño Web Profesional y Desarrollo a Medida",
     description:
       "Servicios expertos en diseño web, apps móviles y SEO orientados a resultados.",
     images: ["https://undercode.lat/assets/img/undercode-logo.png"],
     creator: "@undercodeec",
     site: "@undercodeec",
   },
-  authors: [{ name: "Undercodeec", url: "https://undercode.lat" }],
-  creator: "Undercodeec",
-  publisher: "Undercodeec",
+  authors: [{ name: "Undercode", url: "https://undercode.lat" }],
+  creator: "Undercode",
+  publisher: "Undercode",
   category: "Technology",
-  applicationName: "Undercodeec",
+  applicationName: "Undercode",
   referrer: "origin-when-cross-origin",
   formatDetection: {
     email: false,
@@ -150,7 +150,7 @@ const webSiteJsonLd = {
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
   url: SITE_URL,
-  name: "Undercodeec",
+  name: "Undercode",
   description:
     "Diseño y desarrollo de páginas web profesionales, aplicaciones móviles y posicionamiento SEO.",
   inLanguage: ["es", "es-EC", "es-ES"],

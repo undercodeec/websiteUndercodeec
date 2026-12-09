@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import HermesPolicies from "@/components/HermesPolicies/HermesPolicies";
 
 export const metadata: Metadata = {
-  title: "Política de privacidad de Hermes | Undercodeec",
+  title: "Política de privacidad de Hermes | Undercode",
   description: "Conoce cómo Hermes trata y protege los datos personales y cómo ejercer tus derechos.",
   alternates: { canonical: "https://undercode.lat/politica-de-privacidad-hermes/" },
-  openGraph: { title: "Política de privacidad de Hermes | Undercodeec", description: "Tratamiento y protección de datos personales en Hermes.", url: "https://undercode.lat/politica-de-privacidad-hermes/", type: "website" },
+  openGraph: { title: "Política de privacidad de Hermes | Undercode", description: "Tratamiento y protección de datos personales en Hermes.", url: "https://undercode.lat/politica-de-privacidad-hermes/", type: "website" },
 };
 
 export default function Page() { return <HermesPolicies type="privacy" />; }

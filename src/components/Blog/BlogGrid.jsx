@@ -33,7 +33,7 @@ function ArticleCard({ post, featured = false, index }) {
         <h3><Link href={`/blog/${post.slug || post.id}`}>{post.title}</Link></h3>
         <p>{post.excerpt}</p>
         <div className={styles.articleFooter}>
-          <span>{post.author?.name || "Equipo Undercodeec"}</span>
+          <span>{post.author?.name || "Equipo Undercode"}</span>
           <Link href={`/blog/${post.slug || post.id}`} aria-label={`Leer artículo: ${post.title}`}>Leer artículo <span aria-hidden="true">→</span></Link>
         </div>
       </div>

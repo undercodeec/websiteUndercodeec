@@ -4,7 +4,7 @@ import blogData from "@/data/Blog/blog-grid.json";
 const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
-  title: "Blog Undercodeec | Desarrollo Web, IA, Marketing Digital y Tecnología",
+  title: "Blog Undercode | Desarrollo Web, IA, Marketing Digital y Tecnología",
   description:
     "Artículos, guías y noticias sobre desarrollo de software, aplicaciones móviles, inteligencia artificial, marketing digital, WhatsApp Business API y SEO para empresas.",
   keywords: [
@@ -32,11 +32,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Blog Undercodeec | Desarrollo Web, IA, Marketing Digital y Tecnología",
+    title: "Blog Undercode | Desarrollo Web, IA, Marketing Digital y Tecnología",
     description:
       "Artículos, guías y noticias sobre desarrollo de software, aplicaciones móviles, inteligencia artificial, marketing digital y SEO.",
     url: `${SITE_URL}/blog/`,
-    siteName: "Undercodeec",
+    siteName: "Undercode",
     type: "website",
     locale: "es_ES",
     images: [
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/assets/img/undercode-logo.png`,
         width: 512,
         height: 512,
-        alt: "Blog Undercodeec",
+        alt: "Blog Undercode",
       },
     ],
   },
@@ -53,14 +53,14 @@ export const metadata: Metadata = {
 const blogJsonLd = {
   "@context": "https://schema.org",
   "@type": "Blog",
-  name: "Blog Undercodeec",
+  name: "Blog Undercode",
   url: `${SITE_URL}/blog/`,
   description:
     "Artículos, guías y noticias sobre desarrollo de software, aplicaciones móviles, IA, marketing digital y SEO.",
   inLanguage: "es",
   publisher: {
     "@type": "Organization",
-    name: "Undercodeec",
+    name: "Undercode",
     logo: {
       "@type": "ImageObject",
       url: `${SITE_URL}/assets/img/undercode-logo.png`,
@@ -75,7 +75,7 @@ const blogJsonLd = {
     image: post.heroImage || post.image,
     author: {
       "@type": "Organization",
-      name: post.author?.name || "Equipo Undercodeec",
+      name: post.author?.name || "Equipo Undercode",
     },
   })),
 };

@@ -22,7 +22,7 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: "Artículo No Encontrado - Undercodeec",
+      title: "Artículo No Encontrado - Undercode",
       description: "El artículo solicitado no se encuentra disponible.",
       robots: { index: false, follow: false },
     };
@@ -36,11 +36,11 @@ export async function generateMetadata({
   const canonical = `${SITE_URL}/blog/${post.slug}/`;
   const imageUrl = post.heroImage || post.image || "/assets/img/undercode-logo.png";
   const absoluteImage = imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`;
-  const authorName = post.author?.name || "Equipo Undercodeec";
+  const authorName = post.author?.name || "Equipo Undercode";
 
   return {
-    title: `${post.title} | Blog Undercodeec`,
-    description: post.excerpt || "Lee el artículo completo en el blog oficial de Undercodeec.",
+    title: `${post.title} | Blog Undercode`,
+    description: post.excerpt || "Lee el artículo completo en el blog oficial de Undercode.",
     keywords,
     authors: [{ name: authorName, url: SITE_URL }],
     category: post.category || "Tecnología",
@@ -57,10 +57,10 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${post.title} | Blog Undercodeec`,
-      description: post.excerpt || "Lee el artículo completo en el blog oficial de Undercodeec.",
+      title: `${post.title} | Blog Undercode`,
+      description: post.excerpt || "Lee el artículo completo en el blog oficial de Undercode.",
       url: canonical,
-      siteName: "Undercodeec",
+      siteName: "Undercode",
       type: "article",
       locale: "es_ES",
       publishedTime: post.datePublished,
@@ -114,7 +114,7 @@ function buildBlogPostingJsonLd(post: BlogPostData) {
   const canonical = `${SITE_URL}/blog/${post.slug}/`;
   const imageUrl = post.heroImage || post.image || "/assets/img/undercode-logo.png";
   const absoluteImage = imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`;
-  const authorName = post.author?.name || "Equipo Undercodeec";
+  const authorName = post.author?.name || "Equipo Undercode";
 
   const bodyText = Array.isArray(post.content)
     ? post.content
@@ -140,7 +140,7 @@ function buildBlogPostingJsonLd(post: BlogPostData) {
     },
     publisher: {
       "@type": "Organization",
-      name: "Undercodeec",
+      name: "Undercode",
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/assets/img/undercode-logo.png`,

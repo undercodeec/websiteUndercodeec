@@ -53,7 +53,7 @@ const Codei = () => {
               width="100%"
               height="100%"
               frameBorder="0"
-              title="Agendar reunión con Undercodeec"
+              title="Agendar reunión con Undercode"
               style={{ border: 'none', borderRadius: '8px' }}
             />
           )}

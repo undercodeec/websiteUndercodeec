@@ -102,7 +102,7 @@
         calendlyUrl.searchParams.set("embed_type", "Inline");
         calendlyUrl.searchParams.set("embed_domain", window.location.host);
         calendar.src = calendlyUrl.toString();
-        calendar.title = "Agendar reunión con Undercodeec";
+        calendar.title = "Agendar reunión con Undercode";
         calendar.loading = "lazy";
         calendar.allow = "fullscreen";
         calendar.setAttribute("scrolling", "yes");
@@ -317,7 +317,7 @@
       services: ["● Diseño web", "△ Desarrollo", "⁂ Sitio institucional"],
     },
     {
-      name: "Undercodeec Studio",
+      name: "Undercode Studio",
       image: "/assets/img/FireShot%20Capture%20014%20-%20Undercodeec%20Studio%20%C2%B7%20Animaciones%20de%20Vanguardia%20-%20%5B127.0.0.1%5D.png",
       href: "https://understudio.undercodeec.com/",
       services: ["● Animación y diseño", "△ Desarrollo", "⁂ Experiencia interactiva"],

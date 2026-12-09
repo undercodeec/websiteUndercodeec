@@ -22,7 +22,7 @@ export default function MarketingParaTuNegocioPage() {
     "description": "Servicios de marketing digital, posicionamiento SEO, gestión de redes sociales, Google Ads y Facebook Ads para empresas y negocios.",
     "provider": {
       "@type": "Organization",
-      "name": "Undercodeec",
+      "name": "Undercode",
       "url": "https://undercode.lat",
       "logo": "https://undercode.lat/assets/img/undercode-logo.png"
     },
