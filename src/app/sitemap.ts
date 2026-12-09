@@ -4,7 +4,7 @@ import blogData from "@/data/Blog/blog-grid.json";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://undercodeec.com";
+  const baseUrl = "https://undercode.lat";
 
   // Rutas estáticas principales de la aplicación
   // /noticias excluida: actualmente es placeholder noindex

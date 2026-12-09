@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./BlogPost.module.css";
 
-const SITE_URL = "https://undercodeec.com";
+const SITE_URL = "https://undercode.lat";
 
 function headingId(text, index) {
   const slug = text

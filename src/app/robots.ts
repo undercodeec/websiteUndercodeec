@@ -42,7 +42,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "*", allow: "/", disallow: DISALLOW },
       ...aiRules,
     ],
-    sitemap: "https://undercodeec.com/sitemap.xml",
-    host: "https://undercodeec.com",
+    sitemap: "https://undercode.lat/sitemap.xml",
+    host: "https://undercode.lat",
   };
 }

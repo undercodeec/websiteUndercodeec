@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "transformación digital pymes España",
   ],
   alternates: {
-    canonical: "https://undercodeec.com/es/",
+    canonical: "https://undercode.lat/es/",
   },
   robots: {
     index: true,
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title: "Diseño web España | Undercodeec",
     description:
       "Desarrollo web, ecommerce, apps, software a medida, SEO y Google Ads para empresas en España.",
-    url: "https://undercodeec.com/es/",
+    url: "https://undercode.lat/es/",
     siteName: "Undercodeec",
     type: "website",
     locale: "es_ES",

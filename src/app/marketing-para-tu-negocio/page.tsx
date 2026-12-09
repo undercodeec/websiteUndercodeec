@@ -23,8 +23,8 @@ export default function MarketingParaTuNegocioPage() {
     "provider": {
       "@type": "Organization",
       "name": "Undercodeec",
-      "url": "https://undercodeec.com",
-      "logo": "https://undercodeec.com/assets/img/undercode-logo.png"
+      "url": "https://undercode.lat",
+      "logo": "https://undercode.lat/assets/img/undercode-logo.png"
     },
     "serviceType": [
       "Marketing Digital",

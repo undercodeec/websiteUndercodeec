@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import blogData from "@/data/Blog/blog-grid.json";
 
-const SITE_URL = "https://undercodeec.com";
+const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
   title: "Blog Undercodeec | Desarrollo Web, IA, Marketing Digital y Tecnología",

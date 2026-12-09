@@ -12,8 +12,8 @@ import styles from "../marketing-para-tu-negocio/MarketingPage.module.css";
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "@id": "https://undercodeec.com/es/#webpage",
-  url: "https://undercodeec.com/es/",
+  "@id": "https://undercode.lat/es/#webpage",
+  url: "https://undercode.lat/es/",
   name: "Diseño web España | Desarrollo web Madrid, Barcelona y Valencia | Undercodeec",
   description:
     "Diseño web, desarrollo web, ecommerce, aplicaciones, software a medida y posicionamiento en Google para empresas en España.",

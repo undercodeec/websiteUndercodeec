@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     title: "Marco Legal — Contratos de Software | Undercodeec",
     description:
       "Plantillas legales y directrices técnicas optimizadas para la contratación de servicios de desarrollo de software en entornos digitales.",
-    url: "https://undercodeec.com/contratos/",
+    url: "https://undercode.lat/contratos/",
     siteName: "Undercodeec",
     type: "website",
   },

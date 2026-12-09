@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     "ecommerce Ecuador",
   ],
   alternates: {
-    canonical: "https://undercodeec.com/ec/",
+    canonical: "https://undercode.lat/ec/",
   },
   robots: {
     index: true,
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
       "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercodeec",
     description:
       "Páginas web profesionales para empresas de Quito, Guayaquil y Ecuador. Desarrollo web, ecommerce, apps, software y SEO.",
-    url: "https://undercodeec.com/ec/",
+    url: "https://undercode.lat/ec/",
     siteName: "Undercodeec",
     type: "website",
     locale: "es_EC",
     images: [
       {
-        url: "https://undercodeec.com/assets/img/undercode-logo.png",
+        url: "https://undercode.lat/assets/img/undercode-logo.png",
         width: 512,
         height: 512,
         alt: "Undercodeec, diseño y desarrollo web en Ecuador",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
       "Diseño de Páginas Web en Ecuador | Quito y Guayaquil | Undercodeec",
     description:
       "Páginas web profesionales para empresas de Quito, Guayaquil y Ecuador.",
-    images: ["https://undercodeec.com/assets/img/undercode-logo.png"],
+    images: ["https://undercode.lat/assets/img/undercode-logo.png"],
   },
 };
 

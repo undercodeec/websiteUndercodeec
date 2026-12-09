@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const SITE_URL = "https://undercodeec.com";
+const SITE_URL = "https://undercode.lat";
 
 export const metadata: Metadata = {
   title: "UNDER CODEEC | Agencia Digital - Desarrollo Web, Apps y SEO",

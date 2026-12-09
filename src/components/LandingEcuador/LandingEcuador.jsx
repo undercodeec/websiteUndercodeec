@@ -221,29 +221,29 @@ const includedRows = [
 const webPageJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "@id": "https://undercodeec.com/ec/#webpage",
-  url: "https://undercodeec.com/ec/",
+  "@id": "https://undercode.lat/ec/#webpage",
+  url: "https://undercode.lat/ec/",
   name: "Diseño de Páginas Web en Quito, Guayaquil y Ecuador",
   description:
     "Diseño y desarrollo de páginas web profesionales para empresas de Quito, Guayaquil y Ecuador.",
   inLanguage: "es-EC",
   isPartOf: {
     "@type": "WebSite",
-    "@id": "https://undercodeec.com/#website",
-    url: "https://undercodeec.com",
+    "@id": "https://undercode.lat/#website",
+    url: "https://undercode.lat",
     name: "Undercodeec",
   },
-  about: { "@id": "https://undercodeec.com/ec/#web-development-service" },
+  about: { "@id": "https://undercode.lat/ec/#web-development-service" },
 };
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  "@id": "https://undercodeec.com/ec/#web-development-service",
+  "@id": "https://undercode.lat/ec/#web-development-service",
   name: "Diseño y Desarrollo de Páginas Web en Ecuador",
   description:
     "Diseño y desarrollo de páginas web profesionales para empresas, negocios y emprendimientos de Quito, Guayaquil y Ecuador.",
-  provider: { "@id": "https://undercodeec.com/#organization" },
+  provider: { "@id": "https://undercode.lat/#organization" },
   serviceType: [
     "Diseño de páginas web",
     "Desarrollo web",
@@ -258,7 +258,7 @@ const serviceJsonLd = {
   ],
   availableChannel: {
     "@type": "ServiceChannel",
-    serviceUrl: "https://undercodeec.com/ec/",
+    serviceUrl: "https://undercode.lat/ec/",
     availableLanguage: "es",
   },
 };
@@ -281,13 +281,13 @@ const breadcrumbJsonLd = {
       "@type": "ListItem",
       position: 1,
       name: "Inicio",
-      item: "https://undercodeec.com/",
+      item: "https://undercode.lat/",
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "Diseño de Páginas Web en Ecuador",
-      item: "https://undercodeec.com/ec/",
+      item: "https://undercode.lat/ec/",
     },
   ],
 };

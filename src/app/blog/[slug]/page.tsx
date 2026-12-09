@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import blogData from "@/data/Blog/blog-grid.json";
 import BlogDetailClient from "./BlogDetailClient";
 
-const SITE_URL = "https://undercodeec.com";
+const SITE_URL = "https://undercode.lat";
 type BlogPostData = (typeof blogData)[number];
 type BlogContentBlock = BlogPostData["content"][number];
 

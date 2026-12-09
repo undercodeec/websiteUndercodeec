@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     "transformación digital",
     "soluciones digitales para empresas"
   ],
-  metadataBase: new URL("https://undercodeec.com"),
+  metadataBase: new URL("https://undercode.lat"),
   alternates: {
-    canonical: "https://undercodeec.com/",
+    canonical: "https://undercode.lat/",
   },
   robots: {
     index: true,
@@ -49,13 +49,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Undercodeec - Diseño Web Profesional y Desarrollo a Medida",
     description: "Servicios expertos en diseño web, desarrollo de aplicaciones móviles y posicionamiento SEO orientados a resultados.",
-    url: "https://undercodeec.com/",
+    url: "https://undercode.lat/",
     siteName: "Undercodeec",
     type: "website",
     locale: "es_ES",
     images: [
       {
-        url: "https://undercodeec.com/assets/img/undercode-logo.png",
+        url: "https://undercode.lat/assets/img/undercode-logo.png",
         width: 512,
         height: 512,
         alt: "Undercodeec - Agencia digital de diseño web, apps móviles y SEO",
@@ -67,11 +67,11 @@ export const metadata: Metadata = {
     title: "Undercodeec - Diseño Web Profesional y Desarrollo a Medida",
     description:
       "Servicios expertos en diseño web, apps móviles y SEO orientados a resultados.",
-    images: ["https://undercodeec.com/assets/img/undercode-logo.png"],
+    images: ["https://undercode.lat/assets/img/undercode-logo.png"],
     creator: "@undercodeec",
     site: "@undercodeec",
   },
-  authors: [{ name: "Undercodeec", url: "https://undercodeec.com" }],
+  authors: [{ name: "Undercodeec", url: "https://undercode.lat" }],
   creator: "Undercodeec",
   publisher: "Undercodeec",
   category: "Technology",
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   },
 };
 
-const SITE_URL = "https://undercodeec.com";
+const SITE_URL = "https://undercode.lat";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",

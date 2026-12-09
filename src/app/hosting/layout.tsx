@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "hosting wordpress ecuador",
   ],
   alternates: {
-    canonical: "https://undercodeec.com/hosting/",
+    canonical: "https://undercode.lat/hosting/",
   },
   robots: {
     index: true,
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title: "Planes de Hosting con Dominio .com Incluido | Undercodeec",
     description:
       "Hosting profesional con dominio .com incluido desde $40/año. Basic, Modern y Enterprise para tu negocio en Ecuador.",
-    url: "https://undercodeec.com/hosting/",
+    url: "https://undercode.lat/hosting/",
     siteName: "Undercodeec",
     type: "website",
     locale: "es_EC",
