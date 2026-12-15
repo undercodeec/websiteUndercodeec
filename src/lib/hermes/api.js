@@ -706,6 +706,15 @@ export const hermesApi = {
   campaignTemplates() {
     return request("/campaigns/templates");
   },
+  draftCampaignTemplate(data) {
+    return request("/campaigns/templates/draft", { method: "POST", body: data });
+  },
+  createCampaignTemplate(data) {
+    return request("/campaigns/templates", { method: "POST", body: data });
+  },
+  campaignTemplateStatuses() {
+    return request("/campaigns/templates/status", { cache: "no-store" });
+  },
   configureCampaignTemplateMedia(data) {
     return request("/campaigns/templates/media", { method: "PUT", body: data });
   },

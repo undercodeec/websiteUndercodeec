@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { hermesApi } from "@/lib/hermes/api";
 import { parseCampaignCsv } from "@/lib/hermes/csv";
+import TemplateAuthoring from "./TemplateAuthoring";
 import {
   getTemplateHeaderType,
   isVideoTemplateConfigured,
@@ -260,6 +261,8 @@ export default function CampaignsPage() {
       {preview && <div className="crm-csv-preview"><strong>Vista previa local</strong><span>Total {preview.summary.total} · Válidos {preview.summary.valid} · Inválidos {preview.summary.invalid} · Duplicados {preview.summary.duplicates} · Sin consentimiento {preview.summary.withoutConsent} · Aptos {preview.summary.eligible}</span></div>}
       <div className="crm-page-actions"><button className="crm-button is-secondary" type="button" onClick={() => setShowForm(false)}>Cancelar</button><button className="crm-button is-primary" disabled={saving || (requiresVideo && !selectedTemplateConfigured)}>{saving ? "Guardando…" : "Crear e importar"}</button></div>
     </form>}
+
+    <TemplateAuthoring onSubmitted={refreshTemplates} />
 
     <section className="crm-panel crm-template-list" aria-labelledby="templates-heading">
       <header><div><span className="crm-eyebrow">Configuración</span><h2 id="templates-heading">Plantillas WhatsApp</h2><p>Configura el video una vez por plantilla e idioma. Las campañas futuras reutilizarán esa referencia.</p></div></header>
