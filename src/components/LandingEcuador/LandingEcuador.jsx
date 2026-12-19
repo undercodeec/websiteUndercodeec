@@ -174,7 +174,7 @@ const plans = [
       "Formulario de contacto",
       "Botones de WhatsApp y llamadas",
       "SEO técnico inicial",
-      "Soporte durante 1 mes y garantía de 1 año",
+      "Soporte durante 1 año y garantía de 1 año",
     ],
   },
   {
@@ -189,6 +189,7 @@ const plans = [
       "SEO técnico inicial",
       "Formularios de contacto e integración con WhatsApp",
       "Dominio .com y hosting por 1 año",
+      "Soporte durante 1 año",
     ],
   },
   {
@@ -203,6 +204,7 @@ const plans = [
       "Dominio .com y hosting por 1 año",
       "Compra por WhatsApp, Telegram y redes sociales",
       "SEO técnico inicial",
+      "Soporte durante 1 año",
     ],
   },
 ];

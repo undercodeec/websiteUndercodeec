@@ -4,6 +4,7 @@ const {
   buildWhatsAppUrl,
   classifyCommercialIntent,
   getStaticChatReply,
+  SYSTEM_INSTRUCTION,
 } = require('./chatCommercialPlaybook');
 
 function assertIncludes(value, expected) {
@@ -22,6 +23,46 @@ const priceReply = getStaticChatReply('Cuanto cuesta una pagina web?');
 assertIncludes(priceReply, 'desde $80');
 assertIncludes(priceReply, 'Para no recomendarte algo que no necesitas');
 assert.ok(!priceReply.includes('tienda online desde'), 'El primer toque no debe volcar todos los planes');
+
+// Tanto las plantillas como el contexto del modelo reflejan el contrato comercial.
+for (const query of ['Cuanto cuesta el plan Autoridad?', 'Precio Autoridad']) {
+  const reply = getStaticChatReply(query);
+  assertIncludes(reply, 'USD 1.100');
+  assertIncludes(reply, 'un año de soporte');
+}
+for (const query of ['Que soporte incluye la landing?', 'Soporte del sitio web', 'La tienda online tiene soporte?', 'Cuanto soporte incluye el plan?']) {
+  const reply = getStaticChatReply(query);
+  assertIncludes(reply, 'Landing Page, Sitio Web y Tienda Online');
+  assertIncludes(reply, 'un año de soporte');
+}
+assertIncludes(getStaticChatReply('Incluye hosting?'), 'un año de soporte');
+assertIncludes(SYSTEM_INSTRUCTION, 'Plan Autoridad de Sitio Web: USD 1.100');
+assertIncludes(SYSTEM_INSTRUCTION, 'Todos los planes de Landing Page, Sitio Web y Tienda Online incluyen un año de soporte');
+
+// Una solicitud de asesor tiene prioridad sobre la consulta del plan.
+const authorityHandoff = getStaticChatReply('Quiero hablar con un asesor sobre el precio del plan Autoridad');
+assertIncludes(authorityHandoff, 'hablar con ventas por WhatsApp');
+assert.ok(!authorityHandoff.includes('USD 1.100'));
+
+// No atribuir soporte web al software o aplicaciones, incluso si preguntan precio.
+for (const query of ['Que soporte tiene mi app?', 'El software incluye soporte?', 'Precio del mantenimiento de aplicaciones', 'Soporte de mi plataforma web']) {
+  assert.strictEqual(getStaticChatReply(query), null, query);
+}
+assertIncludes(getStaticChatReply('Que soporte incluyen?'), 'un año de soporte');
+const personRequest = 'Quiero hablar con una persona sobre el precio del plan autoridad';
+assert.strictEqual(classifyCommercialIntent(personRequest).intent, 'human_handoff');
+assertIncludes(getStaticChatReply(personRequest), 'hablar con ventas por WhatsApp');
+assert.strictEqual(getStaticChatReply('Qué soporte tiene el plan autoridad de mi app'), null);
+const appHistory = [
+  { role: 'user', content: 'Quiero una app para mi negocio' },
+  { role: 'assistant', content: 'Cuentame que necesitas' },
+  { role: 'user', content: '¿Cuánto soporte incluye?' },
+];
+assert.strictEqual(getStaticChatReply('¿Cuánto soporte incluye?', appHistory), null);
+assert.strictEqual(getStaticChatReply('¿Cuánto soporte incluye?', appHistory, { botMode: true }), null);
+assertIncludes(getStaticChatReply('¿Cuánto soporte incluye la landing?', appHistory, { botMode: true }), 'un año de soporte');
+assertIncludes(getStaticChatReply('¿Cuánto soporte incluye?', [{ role: 'user', content: 'Necesito una tienda online' }], { botMode: true }), 'un año de soporte');
+assert.strictEqual(getStaticChatReply('¿Cuánto cuesta?', appHistory, { botMode: true }), null);
 
 // "Cotizar un proyecto nuevo" ya no se trata como consulta de precios:
 // debe pasar a diagnostico (sin respuesta estatica de precios).

@@ -31,7 +31,7 @@
                 ]
             },
             {
-                "min": 1010,
+                "min": 1100,
                 "max": 2000,
                 "label": "Plan de Autoridad",
                 "description": "Ecosistema Corporativo - Rendimiento extremo",
@@ -283,7 +283,7 @@
                     "CRM integrado",
                     "Página de gracias + upsell",
                     "Reportes de conversión",
-                    "Soporte 30 días post-entrega"
+                    "Soporte 1 año post-entrega"
                 ]
             }
         ]

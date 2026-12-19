@@ -155,7 +155,7 @@ const landingPriceCards = [
       { title: "Dominio .com y hosting básico por 1 año", description: "Tu dirección web y alojamiento incluidos sin costo extra durante el primer año." },
       { title: "5 correos corporativos", description: "Cuentas tipo info@tunegocio.com para proyectar profesionalismo desde el primer contacto." },
       { title: "SEO técnico base", description: "Título, metadescripción, H1, indexación y estructura inicial para que Google te encuentre." },
-      { title: "1 mes de soporte posterior a la entrega", description: "Acompañamiento para ajustes y dudas durante el primer mes tras el lanzamiento." }
+      { title: "1 año de soporte posterior a la entrega", description: "Acompañamiento para ajustes y dudas durante el primer año tras el lanzamiento." }
     ]
   },
   {
@@ -168,6 +168,7 @@ const landingPriceCards = [
     icon: 'triangle',
     features: [
       { title: "Todo lo de la Landing Express", description: null },
+      { title: "1 año de soporte posterior a la entrega", description: null },
       { title: "Textos persuasivos para tu oferta", description: "Presentamos mejor tu propuesta de valor y motivamos al cliente a contactarte con lenguaje orientado a la acción." },
       { title: "Formulario optimizado para captar prospectos", description: "Menos campos, mejor orden y diseño enfocado en reducir la fricción al momento de registrarse." },
       { title: "Recurso promocional o incentivo de conversión", description: "Descuento, guía o beneficio especial para aumentar el número de personas que dejan sus datos." },
@@ -185,6 +186,7 @@ const landingPriceCards = [
     icon: 'star',
     features: [
       { title: "Todo lo de la Landing Express", description: null },
+      { title: "1 año de soporte posterior a la entrega", description: null },
       { title: "Palabras clave optimizadas para Google", description: "Seleccionadas según lo que buscan tus clientes reales, para aparecer justo cuando alguien necesita lo que ofreces." },
       { title: "Campaña en Google Ads activa durante 1 mes", description: "Configuración avanzada de segmentación, anuncios y presupuesto para atraer tráfico calificado desde el primer día." },
       { title: "Diseño personalizado con animaciones inmersivas", description: "Experiencia visual de alto impacto que capta la atención, transmite profesionalismo y hace que tu marca sea imposible de olvidar." }
@@ -210,7 +212,7 @@ const sitioWebPriceCards = [
       { title: "Hasta 5 cuentas de correo corporativo", description: "Cuentas tipo contacto@tunegocio.com para comunicarte con imagen profesional." },
       { title: "Formulario de contacto y botón de WhatsApp", description: "Canales de comunicación directa para que los clientes te encuentren con un solo clic." },
       { title: "Configuración inicial en Google", description: "Tu web registrada en buscadores para que empiece a aparecer cuando busquen tu negocio." },
-      { title: "1 mes de soporte técnico incluido", description: "Ajustes, dudas y cambios menores cubiertos durante el primer mes tras el lanzamiento." }
+      { title: "1 año de soporte técnico incluido", description: "Ajustes, dudas y cambios menores cubiertos durante el primer año tras el lanzamiento." }
     ]
   },
   {
@@ -229,14 +231,14 @@ const sitioWebPriceCards = [
       { title: "Posicionamiento local en Google", description: "Palabras clave, Google Maps y búsquedas de tu ciudad o zona para aparecer donde están tus clientes." },
       { title: "Google Analytics y Search Console conectados", description: "Ve cuántas personas visitan tu web, desde dónde llegan y qué páginas les interesan más." },
       { title: "Integración con tus herramientas", description: "CRM, formularios, email o redes sociales conectados para que todo tu negocio trabaje junto." },
-      { title: "3 meses de soporte técnico incluido", description: "Ajustes, actualizaciones y asistencia técnica cubiertos durante los primeros tres meses." }
+      { title: "1 año de soporte técnico incluido", description: "Ajustes, actualizaciones y asistencia técnica cubiertos durante el primer año." }
     ]
   },
   {
     id: 'autoridad',
-    price: 660,
+    price: 1100,
     originalPrice: 2000,
-    discount: 67,
+    discount: 45,
     label: '🏆 Plan Autoridad',
     description: 'El ecosistema digital definitivo. Plataformas exclusivas hechas a medida con automatización total para empresas líderes.',
     icon: 'star',
@@ -248,7 +250,7 @@ const sitioWebPriceCards = [
       { title: "Seguridad reforzada", description: "Protección contra ataques, respaldos automáticos y monitoreo constante para que tu web esté siempre disponible y segura." },
       { title: "Campaña en Google Ads activa durante 1 mes", description: "Palabras clave seleccionadas para tu negocio, anuncios optimizados y segmentación avanzada por ubicación, horario y tipo de cliente." },
       { title: "Seguimiento de resultados de la campaña", description: "Reporte de cuántos clics, consultas y contactos generó tu inversión en Google para que midas el retorno real." },
-      { title: "Soporte VIP prioritario por 6 meses", description: "Atención preferencial con tiempos de respuesta reducidos para cambios, actualizaciones y asistencia técnica." }
+      { title: "Soporte VIP prioritario por 1 año", description: "Atención preferencial con tiempos de respuesta reducidos para cambios, actualizaciones y asistencia técnica." }
     ]
   }
 ];
@@ -273,7 +275,7 @@ const ecommercePriceCards = [
       { title: "Configuración inicial en Google", description: "Tu tienda registrada en buscadores para que empiece a aparecer cuando busquen tus productos." },
       { title: "5 correos corporativos", description: "Cuentas tipo ventas@tunegocio.com para gestionar tu tienda con imagen profesional." },
       { title: "Capacitación para gestionar tu tienda", description: "Te enseñamos a administrar tu tienda de forma independiente desde el primer día." },
-      { title: "1 mes de soporte técnico incluido", description: "Ajustes y asistencia cubiertos durante el primer mes tras el lanzamiento." }
+      { title: "1 año de soporte técnico incluido", description: "Ajustes y asistencia cubiertos durante el primer año tras el lanzamiento." }
     ]
   },
   {
@@ -291,7 +293,7 @@ const ecommercePriceCards = [
       { title: "Recuperación de carritos abandonados", description: "Recordatorios automáticos para clientes que agregaron productos pero no completaron su compra." },
       { title: "Control de inventario en tiempo real", description: "Stock actualizado automáticamente con cada venta para evitar errores y sobreventa." },
       { title: "Estrategia de envíos por zonas y condiciones", description: "Envío gratis por monto mínimo, tarifas diferenciadas o retiro en tienda según tu operativa." },
-      { title: "3 meses de soporte técnico incluido", description: "Ajustes, actualizaciones y asistencia cubiertos durante los primeros tres meses." }
+      { title: "1 año de soporte técnico incluido", description: "Ajustes, actualizaciones y asistencia cubiertos durante el primer año." }
     ]
   },
   {
@@ -311,7 +313,7 @@ const ecommercePriceCards = [
       { title: "Automatización de marketing", description: "Correos, notificaciones y promociones que se envían solos según el comportamiento de tus clientes." },
       { title: "Facturación electrónica integrada", description: "Generación automática de comprobantes de venta cumpliendo la normativa del SRI." },
       { title: "Seguridad reforzada y respaldos automáticos", description: "Protección contra ataques, monitoreo constante y copias de seguridad diarias para que tu tienda esté siempre disponible." },
-      { title: "Soporte VIP prioritario por 6 meses", description: "Atención preferencial con tiempos de respuesta reducidos para cualquier ajuste o incidencia." }
+      { title: "Soporte VIP prioritario por 1 año", description: "Atención preferencial con tiempos de respuesta reducidos para cualquier ajuste o incidencia." }
     ]
   }
 ];
