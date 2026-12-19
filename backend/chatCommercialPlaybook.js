@@ -46,6 +46,10 @@ function classifyCommercialIntent(input = {}) {
     return { intent: 'purchase_ready', stage: 'closing', leadScoreDelta: 50, shouldAskForLead: false, shouldOfferPayment: true };
   }
 
+  if (/\b(hablar|comunicarme|contactar|conversar|hablo)\s+con\s+(?:(?:una|un|algun|alguna)\s+)?(?:persona|asesor|asesora|humano|humana|agente)\b/.test(text)) {
+    return { intent: 'human_handoff', stage: 'handoff', leadScoreDelta: 25, shouldAskForLead: true, shouldOfferPayment: false };
+  }
+
   if (/\b(seo|posicionamiento|aparecer en google|google ads|sem|meta ads|facebook ads|instagram ads|marketing digital|campana|campanas|anuncios|publicidad|redes sociales)\b/.test(text)) {
     return { intent: 'seo_marketing', stage: 'diagnosis', leadScoreDelta: 20, shouldAskForLead: true, shouldOfferPayment: false };
   }
@@ -131,7 +135,7 @@ function buildCommercialSnapshot(message, extra = {}) {
   };
 }
 
-function getStaticChatReply(message, history = []) {
+function getStaticChatReply(message, history = [], options = {}) {
   const text = normalizeChatText(message);
   if (!text || text === 'saludo_inicial') return null;
 
@@ -142,12 +146,37 @@ function getStaticChatReply(message, history = []) {
   const userTurns = Array.isArray(history)
     ? history.filter((m) => m && m.role === 'user').length
     : 0;
-  const isFollowUp = userTurns > 1;
+  const isFollowUp = !options.botMode && userTurns > 1;
 
   const commercial = classifyCommercialIntent(text);
 
   if (commercial.intent === 'purchase_ready') {
     return null;
+  }
+
+  const softwarePattern = /\b(software|sistema|sistemas|app|apps|aplicacion|aplicaciones|erp|crm|saas|plataforma|plataformas)\b/;
+  const webPattern = /\b(landing|web|pagina|sitio|tienda|ecommerce|e-commerce)\b/;
+  // Solo mensajes del usuario aportan contexto; el servicio mencionado mas
+  // recientemente prevalece y una referencia explicita actual lo reemplaza.
+  let serviceContext = null;
+  const userHistory = Array.isArray(history) ? history.slice(-8) : [];
+  for (const entry of [...userHistory, { role: 'user', content: message }]) {
+    if (!entry || entry.role !== 'user' || typeof entry.content !== 'string') continue;
+    const content = normalizeChatText(entry.content.slice(0, 1200));
+    if (softwarePattern.test(content)) serviceContext = 'software';
+    else if (webPattern.test(content)) serviceContext = 'web';
+  }
+  const asksAboutSoftware = serviceContext === 'software';
+
+  if (asksAboutSoftware && (/\b(garantia|soporte|mantenimiento)\b/.test(text) || commercial.intent === 'faq_price') && !['human_handoff', 'seo_marketing'].includes(commercial.intent)) {
+    return null;
+  }
+  // Respuestas concretas para consultas directas, sin sustituir el cierre de pago.
+  if (!asksAboutSoftware && commercial.intent !== 'human_handoff' && /\bautoridad\b/.test(text) && /\b(precio|precios|cuanto|cuesta|vale|costo|costos|tarifa|plan|planes)\b/.test(text)) {
+    return 'El plan Autoridad de Sitio Web cuesta USD 1.100 e incluye un año de soporte. Para confirmar si se ajusta a tu proyecto, que objetivo tiene tu sitio?';
+  }
+  if (/\b(garantia|soporte|mantenimiento)\b/.test(text) && !asksAboutSoftware && commercial.intent !== 'human_handoff' && commercial.intent !== 'seo_marketing') {
+    return 'Todos los planes de Landing Page, Sitio Web y Tienda Online incluyen un año de soporte, segun el alcance acordado. El mantenimiento adicional o soporte posterior se cotiza segun las necesidades del proyecto.\n\nBuscas crear una web nueva o soporte para una web existente?';
   }
 
   // En seguimiento, lo conversacional (precio, SEO/marketing, handoff) lo
@@ -176,8 +205,8 @@ function getStaticChatReply(message, history = []) {
     return 'Manejamos 50% de anticipo para iniciar y el saldo segun el acuerdo del proyecto. Tambien hay pagos al contado o diferidos a 3, 6 o 12 meses con tarjeta de credito, con intereses del banco.\n\nSi ya tienes claro el servicio que quieres iniciar, puedo ayudarte a preparar los datos. Si aun estas evaluando, mejor revisamos primero tu necesidad.\n\n[wa-button]Consultar forma de pago:(' + buildWhatsAppUrl('general', { projectType: 'Quiero consultar formas de pago para mi proyecto' }) + ')';
   }
 
-  if (/\b(hosting|dominio|garantia|soporte|mantenimiento)\b/.test(text)) {
-    return 'En los planes web base normalmente incluimos dominio, hosting, SSL, correos corporativos y soporte inicial segun el alcance. Para mantenimiento mensual o soporte extendido se cotiza segun frecuencia de cambios, criticidad y tecnologia del sitio.\n\nTienes una web nueva por crear o buscas soporte para una web existente?';
+  if (/\b(hosting|dominio)\b/.test(text)) {
+    return 'En los planes web base normalmente incluimos dominio, hosting, SSL y correos corporativos segun el alcance. Todos los planes de Landing Page, Sitio Web y Tienda Online incluyen un año de soporte.\n\nTienes una web nueva por crear o buscas soporte para una web existente?';
   }
 
   if (/\b(horario|atienden|atencion|ubicacion|quito|ecuador)\b/.test(text)) {
@@ -209,6 +238,7 @@ Cuando hables de precios web, menciona que hay descuentos de temporada hasta fin
 - Landing Page: desde $80, antes desde $250, 68% de descuento.
 - Sitio Web Corporativo: desde $120, antes desde $360, 67% de descuento.
 - Tienda Online: desde $248, antes desde $550, 55% de descuento.
+- Plan Autoridad de Sitio Web: USD 1.100.
 Usa estos precios como rangos iniciales, no como cierre automatico. Antes de recomendar un plan pregunta el objetivo: captar WhatsApp, presentar negocio, vender online o posicionarse en Google.
 
 SEO, SEM Y MARKETING DIGITAL
@@ -222,6 +252,7 @@ SERVICIOS Y CRITERIOS
 - Landing Page: una pagina enfocada en conversion, ideal para captar contactos por WhatsApp, campanas o servicios concretos.
 - Sitio Web Corporativo: varias secciones para empresas con servicios, confianza, contenido y contacto.
 - Tienda Online: catalogo, carrito, pagos, envios y administracion de productos.
+- Todos los planes de Landing Page, Sitio Web y Tienda Online incluyen un año de soporte, segun el alcance acordado. El mantenimiento adicional o soporte posterior se cotiza segun las necesidades del proyecto.
 - Software/app/sistema a medida: ERP, CRM, reservas, cursos, inventario, facturacion, SaaS o procesos internos. Requiere levantamiento y WhatsApp.
 - Rediseno/mejora de web existente: pregunta tecnologia y accesos antes de recomendar.
 

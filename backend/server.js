@@ -2383,10 +2383,10 @@ app.post('/api/chat', chatRateLimit, async (req, res) => {
   }
 
   // Modo ChatBot automatico: nunca toca el modelo. Responde con las plantillas
-  // estaticas (sin historial, para que el gate de seguimiento no aplique) y, si
-  // no hay coincidencia, con un mensaje esencial que reorienta al usuario.
+  // estaticas, usando el historial solo como contexto de servicio, y, si no
+  // hay coincidencia, con un mensaje esencial que reorienta al usuario.
   if (mode !== 'ia') {
-    const botReply = getStaticChatReply(message) || CHAT_BOT_FALLBACK;
+    const botReply = getStaticChatReply(message, history, { botMode: true }) || CHAT_BOT_FALLBACK;
     const commercialSnapshot = buildCommercialSnapshot(message);
     sendSSE(res, { type: 'text', delta: botReply });
     recordChatMessage(req, 'user', message, { eventType: 'chat_bot_reply', usedAI: false });

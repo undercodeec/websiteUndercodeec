@@ -13,7 +13,7 @@ const PRICE_CARDS = {
         "Hasta 5 cuentas de correo corporativo",
         "Formulario de contacto y botón de WhatsApp",
         "Configuración inicial en Google",
-        "1 mes de soporte técnico incluido",
+        "1 año de soporte técnico incluido",
       ],
     },
     {
@@ -29,13 +29,13 @@ const PRICE_CARDS = {
         "Posicionamiento local en Google",
         "Google Analytics y Search Console conectados",
         "Integración con tus herramientas",
-        "3 meses de soporte técnico incluido",
+        "1 año de soporte técnico incluido",
       ],
     },
     {
       id: "web-authority",
       label: "Plan de Autoridad",
-      price: 1010,
+      price: 1100,
       description: "Ecosistema Corporativo - Rendimiento extremo",
       features: [
         "Todo lo del Plan Crecimiento",
@@ -45,7 +45,7 @@ const PRICE_CARDS = {
         "Seguridad reforzada",
         "Campaña en Google Ads activa durante 1 mes",
         "Seguimiento de resultados de la campaña",
-        "Soporte VIP prioritario por 6 meses",
+        "Soporte VIP prioritario por 1 año",
       ],
     },
   ],
@@ -64,7 +64,7 @@ const PRICE_CARDS = {
         "Dominio .com y hosting básico por 1 año",
         "5 correos corporativos",
         "SEO técnico base",
-        "1 mes de soporte posterior a la entrega",
+        "1 año de soporte posterior a la entrega",
       ],
     },
     {
@@ -74,6 +74,7 @@ const PRICE_CARDS = {
       description: "Marketing integrado",
       features: [
         "Todo lo de la Landing Básica",
+        "1 año de soporte posterior a la entrega",
         "Textos persuasivos para tu oferta",
         "Formulario optimizado para captar prospectos",
         "Recurso promocional o incentivo de conversión",
@@ -88,6 +89,7 @@ const PRICE_CARDS = {
       description: "Embudo automatizado",
       features: [
         "Todo lo de la Landing Básica",
+        "1 año de soporte posterior a la entrega",
         "Palabras clave optimizadas para Google",
         "Campaña en Google Ads activa durante 1 mes",
         "Diseño personalizado con animaciones inmersivas",
@@ -110,7 +112,7 @@ const PRICE_CARDS = {
         "Configuración inicial en Google",
         "5 correos corporativos",
         "Capacitación para gestionar tu tienda",
-        "1 mes de soporte técnico incluido",
+        "1 año de soporte técnico incluido",
       ],
     },
     {
@@ -125,7 +127,7 @@ const PRICE_CARDS = {
         "Recuperación de carritos abandonados",
         "Control de inventario en tiempo real",
         "Estrategia de envíos por zonas y condiciones",
-        "3 meses de soporte técnico incluido",
+        "1 año de soporte técnico incluido",
       ],
     },
     {
@@ -142,7 +144,7 @@ const PRICE_CARDS = {
         "Automatización de marketing",
         "Facturación electrónica integrada",
         "Seguridad reforzada y respaldos automáticos",
-        "Soporte VIP prioritario por 6 meses",
+        "Soporte VIP prioritario por 1 año",
       ],
     },
   ],

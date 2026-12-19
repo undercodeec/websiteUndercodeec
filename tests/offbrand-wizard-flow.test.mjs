@@ -196,7 +196,7 @@ test("exposes the legacy inclusions for every Website plan", () => {
     "Hasta 5 cuentas de correo corporativo",
     "Formulario de contacto y botón de WhatsApp",
     "Configuración inicial en Google",
-    "1 mes de soporte técnico incluido",
+    "1 año de soporte técnico incluido",
   ]);
   assert.deepEqual(plans[1].features, [
     "Todo lo del Plan Lanzamiento",
@@ -206,7 +206,7 @@ test("exposes the legacy inclusions for every Website plan", () => {
     "Posicionamiento local en Google",
     "Google Analytics y Search Console conectados",
     "Integración con tus herramientas",
-    "3 meses de soporte técnico incluido",
+    "1 año de soporte técnico incluido",
   ]);
   assert.deepEqual(plans[2].features, [
     "Todo lo del Plan Crecimiento",
@@ -216,7 +216,7 @@ test("exposes the legacy inclusions for every Website plan", () => {
     "Seguridad reforzada",
     "Campaña en Google Ads activa durante 1 mes",
     "Seguimiento de resultados de la campaña",
-    "Soporte VIP prioritario por 6 meses",
+    "Soporte VIP prioritario por 1 año",
   ]);
 });
 
@@ -241,7 +241,7 @@ test("uses the approved prices for Online Store plans", () => {
     "Configuración inicial en Google",
     "5 correos corporativos",
     "Capacitación para gestionar tu tienda",
-    "1 mes de soporte técnico incluido",
+    "1 año de soporte técnico incluido",
   ]);
   assert.deepEqual(plans[1].features, [
     "Todo lo de la Tienda de Lanzamiento",
@@ -250,7 +250,7 @@ test("uses the approved prices for Online Store plans", () => {
     "Recuperación de carritos abandonados",
     "Control de inventario en tiempo real",
     "Estrategia de envíos por zonas y condiciones",
-    "3 meses de soporte técnico incluido",
+    "1 año de soporte técnico incluido",
   ]);
   assert.deepEqual(plans[2].features, [
     "Todo lo de la Tienda de Crecimiento",
@@ -261,7 +261,7 @@ test("uses the approved prices for Online Store plans", () => {
     "Automatización de marketing",
     "Facturación electrónica integrada",
     "Seguridad reforzada y respaldos automáticos",
-    "Soporte VIP prioritario por 6 meses",
+    "Soporte VIP prioritario por 1 año",
   ]);
 });
 
@@ -285,10 +285,11 @@ test("uses the approved prices for Landing Page plans", () => {
     "Dominio .com y hosting básico por 1 año",
     "5 correos corporativos",
     "SEO técnico base",
-    "1 mes de soporte posterior a la entrega",
+    "1 año de soporte posterior a la entrega",
   ]);
   assert.deepEqual(plans[1].features, [
     "Todo lo de la Landing Básica",
+    "1 año de soporte posterior a la entrega",
     "Textos persuasivos para tu oferta",
     "Formulario optimizado para captar prospectos",
     "Recurso promocional o incentivo de conversión",
@@ -297,6 +298,7 @@ test("uses the approved prices for Landing Page plans", () => {
   ]);
   assert.deepEqual(plans[2].features, [
     "Todo lo de la Landing Básica",
+    "1 año de soporte posterior a la entrega",
     "Palabras clave optimizadas para Google",
     "Campaña en Google Ads activa durante 1 mes",
     "Diseño personalizado con animaciones inmersivas",
