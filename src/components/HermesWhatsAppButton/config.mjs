@@ -1,4 +1,5 @@
 const WHATSAPP_NUMBER = "593999739534";
+const LANDING_WHATSAPP_NUMBER = "593979046329";
 const WHATSAPP_MESSAGE =
   "Hola, quisiera obtener información sobre los servicios de Undercodeec.";
 const HIDDEN_PATH_PREFIXES = ["/admin", "/contratos", "/undercodeec"];
@@ -14,10 +15,11 @@ export const buildHermesWhatsAppMessage = (reference) =>
     ? `${WHATSAPP_MESSAGE} Referencia: ${reference}`
     : WHATSAPP_MESSAGE;
 
+export const buildHermesWhatsAppUrlWithMessage = (message) =>
+  `https://wa.me/${LANDING_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
 export const buildHermesWhatsAppUrl = (reference) =>
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    buildHermesWhatsAppMessage(reference),
-  )}`;
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildHermesWhatsAppMessage(reference))}`;
 
 export const isHermesWhatsAppHiddenPath = (pathname) =>
   HIDDEN_PATH_PREFIXES.some(

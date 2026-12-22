@@ -1,0 +1,29 @@
+/* Scroll entrance for visual elements, cards and controls on /landing.
+   Elements start slightly below and rise/fade in when 80% of the viewport
+   reaches them, matching the home's 20%-bottom reveal trigger.
+   Uses a one-shot animation so existing hover transitions stay untouched. */
+:global(html [data-reveal-item][data-reveal-item]) {
+  opacity: 0;
+  translate: 0 var(--reveal-offset, 1.75rem);
+  scale: var(--reveal-scale, .985);
+}
+:global(html [data-reveal-item][data-reveal-item][data-visible]) {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  animation: landingItemReveal .7s cubic-bezier(.22, .61, .36, 1) both;
+  animation-delay: calc(var(--reveal-order, 0) * 70ms);
+}
+@keyframes landingItemReveal {
+  from { opacity: 0; translate: 0 var(--reveal-offset, 1.75rem); scale: var(--reveal-scale, .985); }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html [data-reveal-item][data-reveal-item]) {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    animation: none !important;
+  }
+}

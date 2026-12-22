@@ -1,6 +1,6 @@
 import { ATTRIBUTION_REFERENCE_PATTERN } from "./schema.mjs";
 
-const COMMERCIAL_NUMBERS = new Set(["593999739534"]);
+const COMMERCIAL_NUMBERS = new Set(["593979046329", "593999739534"]);
 
 export function isCommercialWhatsAppUrl(value) {
   try {

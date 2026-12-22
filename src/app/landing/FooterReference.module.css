@@ -1,0 +1,9 @@
+.wrapper { position:relative; }
+.inner { position:relative; z-index:1; }
+
+/* The original has two independent sticky layers. The marquee enters first;
+   the card/link panel follows it and both are released by the footer boundary. */
+@media (min-width:1025px) {
+  .wrapper { height:1510px; }
+  .inner { position:sticky; top:min(600px, max(80px, 100vh - 450px)); min-height:650px; padding-top:80px; }
+}
