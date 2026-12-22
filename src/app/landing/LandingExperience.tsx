@@ -6,7 +6,7 @@ import Link from "next/link";
 import LandingText from "./LandingText";
 import HeaderAnimatedText from "./HeaderAnimatedText";
 import {
-  ArrowRight, ArrowUpRight, Globe2, Layers3, Play,
+  ArrowRight, ArrowUpRight, Globe2, Layers3, Mouse, Play,
   Megaphone, Menu, Smartphone, X,
 } from "lucide-react";
 import styles from "./LandingPage.module.css";
@@ -49,6 +49,61 @@ const cases = [
 // Keep the active card visible on shorter screens while retaining the stack.
 const caseStackStep = () => Math.max(0, Math.min(97, (window.innerHeight - 620) / 4));
 
+/* ══════════════════════════════════════════════════════════════════════════
+   ESCENA "MANIFESTO" — AJUSTES EDITABLES
+   --------------------------------------------------------------------------
+   La estatua (Atlas_0001.png) y el bloque de texto (.manifestoInner) viajan
+   juntos: la estatua entra primero desde la izquierda y el div es arrastrado
+   justo detrás, pegado a la zona de las cuerdas. Al final salen por la
+   derecha en el mismo orden y después sube "nosotros" (.story).
+
+   · Para que el recorrido sea más lento/suave: sube la altura de
+     `.manifestoScroll` en LandingPage.module.css (p. ej. 460svh → 560svh).
+   · Para mover la posición del div respecto a la estatua: edita los valores
+     de abajo (divGapVw, divOffsetYVh y divTiltDeg).
+   ══════════════════════════════════════════════════════════════════════════ */
+const manifestoScene = {
+  /** Separación horizontal entre el borde derecho del div y el borde
+   *  izquierdo visible de la estatua (la zona de las cuerdas), en % del
+   *  ancho de pantalla (vw).
+   *  0  = pegado a la estatua · valores mayores = más separado a la izquierda
+   *  negativo = lo acerca/solapa un poco con la estatua. */
+  divGapVw: 2,
+  /** POSICIÓN PERSONALIZADA DE LA ESTATUA (Atlas):
+   *  Avance extra de la estatua respecto al div, en % del ancho de pantalla
+   *  (vw). 0 = van pegados según divGapVw · positivo = la estatua va más
+   *  adelantada a la derecha · negativo = la estatua se acerca al div. */
+  imageLeadVw: -23,
+  /** Posición vertical del centro de la estatua respecto al centro de la
+   *  sección, en % de la altura (svh). Positivo = baja · negativo = sube.
+   *  (P. ej. -8 la sube un 8% de la pantalla.) */
+  imageOffsetYVh: 8,
+  /** Escala de la estatua (1 = tamaño natural según el alto de la sección,
+   *  definido con .manifestoImage en el CSS). */
+  imageScale: 1,
+  /** "ASOMO" DE ENTRADA: cuánto se asoma la estatua por el costado
+   *  izquierdo al llegar a la sección, en % del ancho de pantalla (vw),
+   *  antes de que el usuario empiece a bajar. 0 = entra desde fuera. */
+  entryPeekVw: 12,
+  /** Cuánto scroll (0–1) debe hacer el usuario antes de que se oculte
+   * el icono de mouse "Desliza". */
+  hintFadeProgress: 0.05,
+  /** Posición vertical del centro del div respecto al centro de la estatua,
+   *  en % de la altura de la sección (svh). Positivo = hacia abajo. */
+  divOffsetYVh: 0,
+  /** Inclinación (grados) que va tomando el div mientras lo arrastran. */
+  divTiltDeg: 1,
+  /** Punto del scroll (0–1) en que estatua y div terminan de salir por la derecha. */
+  travelEnd: 0.78,
+  /** Tramo del scroll (0–1) en que "nosotros" sube tras la salida. */
+  liftStart: 0.8,
+  liftEnd: 0.96,
+  /** Silueta visible dentro del lienzo 1920×1080 (solo cambia si cambia la imagen). */
+  silhouetteLeft: 0.0292,
+  silhouetteRight: 0.6875,
+  canvasAspect: 16 / 9,
+} as const;
+
 function ArrowLink({ href, children, light = false, reveal = true }: { href: string; children: string; light?: boolean; reveal?: boolean }) {
   return <Link href={href} className={`${styles.action} ${light ? styles.actionLight : ""}`} data-reveal-item={reveal ? "" : undefined}><LandingText text={children} mode="words" duration={1} /><ArrowRight size={18} aria-hidden="true" /></Link>;
 }
@@ -68,6 +123,23 @@ function Preview({ kind }: { kind: (typeof cases)[number]["preview"] }) {
     {kind === "web" && <div className={styles.webMock}><span>ESTUDIO DIGITAL / 001</span><strong>UNA IDEA.<br /><i>INFINITAS</i><br />FORMAS.</strong><div className={styles.webMockCta}>DESCUBRE MÁS <ArrowUpRight size={15} /></div><span className={styles.webMockSun} aria-hidden="true" /></div>}
     {kind === "software" && <div className={styles.softwareMock}><div className={styles.mockSidebar}><span className={styles.mockSidebarLogo} aria-hidden="true" /><span>◫</span><span>◉</span><span>▦</span></div><div className={styles.softwareContent}><small>Panel general / Tu negocio</small><b>Todo conectado.</b><div className={styles.metricRow}><div><small>PROYECTOS</small><strong>En marcha ↗</strong></div><div><small>CONTACTOS</small><strong>En un lugar ↗</strong></div></div><div className={styles.mockBars}><span /><span /><span /><span /><span /><span /><span /></div></div></div>}
     {kind === "marketing" && <div className={styles.marketingMock}><span>ESTRATEGIA / ALCANCE / CRECIMIENTO</span><b>De una idea a<br />muchas miradas.</b><div className={styles.marketingChart}><span /><span /><span /><span /><span /><span /><span /><span /></div><div className={styles.marketingFoot}>CONTENIDO · SEO · CAMPAÑAS ↗</div></div>}
+  </div>;
+}
+
+function SoftwareVideoPreview() {
+  const [showEmbed, setShowEmbed] = useState(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setShowEmbed(!reduced.matches);
+    update();
+    reduced.addEventListener("change", update);
+    return () => reduced.removeEventListener("change", update);
+  }, []);
+
+  return <div className={styles.socialPreview} aria-label="Publicación de TikTok de software a medida de Undercode">
+    {!showEmbed && <Preview kind="software" />}
+    {showEmbed && <iframe className={styles.casePreviewEmbed} src="https://www.tiktok.com/player/v1/7722222847086562580?embed_from=webapp_share&music_info=1&description=1&autoplay=1&muted=1" width="325" height="578" title="Crear una aplicación con inteligencia artificial para tu negocio — Undercode en TikTok" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share" allowFullScreen />}
   </div>;
 }
 
@@ -100,6 +172,14 @@ export default function LandingExperience() {
     if (!root) return;
     const hero = root.querySelector<HTMLElement>("[data-hero]");
     const cards = [...root.querySelectorAll<HTMLElement>("[data-case]")];
+    const manifestoWrap = root.querySelector<HTMLElement>("[data-manifesto-wrap]");
+    const manifesto = manifestoWrap?.querySelector<HTMLElement>("[data-manifesto]");
+    const manifestoImage = manifesto?.querySelector<HTMLImageElement>("img");
+    const manifestoInner = manifesto?.querySelector<HTMLElement>("[data-manifesto-inner]");
+    const scrollHint = manifesto?.querySelector<HTMLElement>("[data-scroll-hint]");
+    const story = root.querySelector<HTMLElement>("[data-story]");
+    const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+    const smoothstep = (value: number) => value * value * (3 - 2 * value);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const onScroll = () => {
@@ -119,6 +199,58 @@ export default function LandingExperience() {
           const widgetShift = y <= 200 ? y * 1.24 : 248 + (y - 200) * .935;
           hero.style.setProperty("--widget-shift", `${Math.min(435, Math.max(0, widgetShift))}px`);
           hero.style.setProperty("--widget-opacity", String(1 - .7 * Math.min(1, Math.max(0, (y - 400) / 200))));
+        }
+        if (manifestoWrap && manifesto && manifestoImage && manifestoInner && story) {
+          if (reduced.matches) {
+            manifestoImage.style.transform = "";
+            manifestoInner.style.transform = "";
+            manifestoInner.style.opacity = "";
+            story.style.transform = "";
+            if (scrollHint) scrollHint.style.opacity = "";
+          } else {
+            const distance = Math.max(1, manifestoWrap.offsetHeight - manifesto.offsetHeight);
+            const progress = clamp01(-manifestoWrap.getBoundingClientRect().top / distance);
+            const viewportWidth = window.innerWidth;
+            const imageWidth = manifestoImage.offsetWidth || manifestoImage.offsetHeight * manifestoScene.canvasAspect;
+            const silLeft = imageWidth * manifestoScene.silhouetteLeft;
+            const silRight = imageWidth * manifestoScene.silhouetteRight;
+            const margin = viewportWidth * 0.03;
+            const gap = (viewportWidth * manifestoScene.divGapVw) / 100;
+            const divWidth = manifestoInner.offsetWidth;
+            const divHeight = manifestoInner.offsetHeight;
+
+            // Estatua + div viajan como un solo grupo: la estatua lidera y el div va detrás.
+            const travel = clamp01(progress / manifestoScene.travelEnd);
+            const imageLead = (viewportWidth * manifestoScene.imageLeadVw) / 100;
+            const imageOffsetY = (manifesto.offsetHeight * manifestoScene.imageOffsetYVh) / 100;
+            // Al llegar a la sección la estatua asoma un poco por la izquierda.
+            // El asomo es el visible real en pantalla (independiente de imageLead).
+            const peekPx = (viewportWidth * manifestoScene.entryPeekVw) / 100;
+            const imageStart = peekPx - silRight;
+            const imageEnd = viewportWidth + margin + gap + divWidth - silLeft;
+            const imageX = imageStart + (imageEnd - imageStart) * travel;
+            manifestoImage.style.transform = `translate3d(${imageX.toFixed(2)}px, calc(-50% + ${imageOffsetY.toFixed(2)}px), 0) scale(${manifestoScene.imageScale})`;
+
+            // El div queda anclado al recorrido base de la estatua (las cuerdas);
+            // imageLead desplaza la imagen respecto al div sin mover el ancla.
+            const statueLeft = imageX + silLeft - imageLead;
+            const divCenterX = statueLeft - gap - divWidth / 2;
+            const divNaturalCenterX = manifestoInner.offsetLeft + divWidth / 2;
+            const divCenterY = manifesto.offsetHeight / 2 + (manifesto.offsetHeight * manifestoScene.divOffsetYVh) / 100;
+            const divNaturalCenterY = manifestoInner.offsetTop + divHeight / 2;
+            const innerX = divCenterX - divNaturalCenterX;
+            const innerY = divCenterY - divNaturalCenterY;
+            manifestoInner.style.transform = `translate3d(${innerX.toFixed(2)}px, ${innerY.toFixed(2)}px, 0) rotate(${(manifestoScene.divTiltDeg * travel).toFixed(3)}deg)`;
+
+            // Tras salir estatua y div, "nosotros" se eleva sobre la escena fijada.
+            const lift = smoothstep(clamp01((progress - manifestoScene.liftStart) / (manifestoScene.liftEnd - manifestoScene.liftStart)));
+            const naturalTop = (1 - progress) * distance;
+            const hideOffset = Math.max(0, manifesto.offsetHeight - naturalTop);
+            const storyY = hideOffset * (1 - lift);
+            story.style.transform = storyY > 0.5 ? `translate3d(0, ${storyY.toFixed(2)}px, 0)` : "";
+            // El icono "Desliza" se desvanece en cuanto el usuario empieza a bajar.
+            if (scrollHint) scrollHint.style.opacity = progress > manifestoScene.hintFadeProgress ? "0" : "";
+          }
         }
         let current = 0;
         cards.forEach((card, index) => {
@@ -300,14 +432,20 @@ export default function LandingExperience() {
           <div className={styles.caseAside}><div className={styles.caseAsideInner}><p className={styles.kicker}><LandingText text="LO QUE HACEMOS / 01—05" mode="words" duration={1} /></p><h2 id="cases-title"><LandingText text="Soluciones para cada momento de tu negocio." mode="words" /></h2><div className={styles.tabs} role="group" aria-label="Ir a una solución">{cases.map((item, index) => <a href={`#caso-${item.id}`} key={item.id} data-reveal-item onClick={(event) => goToCase(event, index, item.id)} className={activeCase === index ? styles.tabActive : ""} aria-label={`Ir a ${item.label}`} aria-current={activeCase === index ? "location" : undefined}><LandingText text={String(index + 1).padStart(2, "0")} mode="words" duration={1} /></a>)}</div></div></div>
           <div className={styles.caseList}>{cases.map((item, index) => { const Icon = item.icon; return <article key={item.id} data-case data-current={activeCase === index ? "true" : undefined} id={`caso-${item.id}`} className={`${styles.caseCard} ${styles[`case${item.accent.charAt(0).toUpperCase()}${item.accent.slice(1)}`]}`} style={{ "--index": index } as React.CSSProperties}>
             <div className={styles.caseTitle}><span className={styles.caseIcon} data-reveal-item><Icon size={22} aria-hidden="true" /></span><h3><LandingText text={item.title} mode="words" duration={1} /></h3></div>
-            <div className={styles.caseBody}><div className={styles.caseDescription}><p><LandingText text={item.description} mode="words" duration={1} /></p><Link href={item.href} className={styles.learnLink} data-reveal-item onFocus={(event) => revealFocusedCase(event, index)}><LandingText text="Conoce más" mode="words" duration={1} /><ArrowRight size={18} aria-hidden="true" /></Link></div><div className={styles.casePreview} data-reveal-item><Preview kind={item.preview} /></div></div>
+            <div className={styles.caseBody}><div className={styles.caseDescription}><p><LandingText text={item.description} mode="words" duration={1} /></p><Link href={item.href} className={styles.learnLink} data-reveal-item onFocus={(event) => revealFocusedCase(event, index)}><LandingText text="Conoce más" mode="words" duration={1} /><ArrowRight size={18} aria-hidden="true" /></Link></div><div className={styles.casePreview} data-reveal-item>{item.id === "software" ? <SoftwareVideoPreview /> : <Preview kind={item.preview} />}</div></div>
           </article>; })}</div>
         </div>
       </section>
 
-      <section className={styles.manifesto} data-reveal aria-labelledby="manifesto-title"><div className={styles.manifestoInner}><p className={styles.kicker}><LandingText text="UNA IDEA. MUCHAS FORMAS DE HACERLA REALIDAD." mode="words" duration={1} /></p><h2 id="manifesto-title"><LandingText parts={["No solo hacemos cosas digitales. ", { text: "Hacemos que las ideas se muevan.", accent: true }]} mode="words" /></h2><span className={styles.manifestoSymbol} data-reveal-item aria-hidden="true" /></div></section>
+      <div className={styles.manifestoScroll} data-manifesto-wrap>
+        <section className={styles.manifesto} data-manifesto data-reveal aria-labelledby="manifesto-title">
+          <Image className={styles.manifestoImage} src="/assets/img/landing/Atlas_0001.png" alt="" width={1920} height={1080} sizes="(max-width: 760px) 170vw, 1600px" aria-hidden="true" />
+          <div className={styles.manifestoInner} data-manifesto-inner><p className={styles.kicker}><LandingText text="UNA IDEA. MUCHAS FORMAS DE HACERLA REALIDAD." mode="words" duration={1} staticText /></p><h2 id="manifesto-title"><LandingText parts={["No solo hacemos cosas digitales. ", { text: "Hacemos que las ideas se muevan.", accent: true }]} mode="words" staticText /></h2></div>
+          <div className={styles.scrollHint} data-scroll-hint aria-hidden="true"><Mouse size={34} strokeWidth={1.4} /><span className={styles.scrollHintWheel} /><span className={styles.scrollHintLabel}>Desliza</span></div>
+        </section>
+      </div>
 
-      <section id="nosotros" className={styles.story} aria-labelledby="story-title">
+      <section id="nosotros" className={styles.story} data-story aria-labelledby="story-title">
         <div className={styles.storyPreview} data-reveal-item>
           {playing ? <video ref={videoRef} tabIndex={0} className={styles.storyVideo} src="/assets/img/video/video-undercode-ec-1.mp4" controls autoPlay playsInline preload="none" aria-label="Presentación de Undercode" /> : <><span className={styles.storyGrid} aria-hidden="true" /><button type="button" className={styles.storyPlay} onClick={() => setPlaying(true)} aria-label="Reproducir presentación de Undercode"><Play size={27} fill="currentColor" aria-hidden="true" /></button><span><LandingText text="IDEAS DIGITALES HECHAS PARA AVANZAR" mode="words" duration={1} /></span></>}
         </div>
