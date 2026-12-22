@@ -12,6 +12,7 @@ type LandingTextProps = {
   /** Seconds for the word reveal; the character reveal matches the home hero at 1s. */
   duration?: number;
   className?: string;
+  staticText?: boolean;
 };
 
 type Token =
@@ -46,6 +47,7 @@ export default function LandingText({
   mode = "words",
   duration = 2,
   className,
+  staticText = false,
 }: LandingTextProps) {
   const root = useRef<HTMLSpanElement>(null);
   const source = parts ?? [text];
@@ -53,6 +55,7 @@ export default function LandingText({
   const tokens = tokenize(source);
 
   useIsomorphicLayoutEffect(() => {
+    if (staticText) return;
     const node = root.current;
     if (!node) return;
     const units = Array.from(node.querySelectorAll<HTMLElement>("[data-text-unit]"));
@@ -102,7 +105,7 @@ export default function LandingText({
       node.removeAttribute("data-ready");
       node.removeAttribute("data-visible");
     };
-  }, [mode, plain]);
+  }, [mode, plain, staticText]);
 
   return <span
     ref={root}
