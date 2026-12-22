@@ -1,0 +1,35 @@
+/* The reference uses a separate, wide canvas below the copy, not floating
+   cards layered behind the form. Keep its geometry isolated to this hero. */
+/* Keep Atlas above the following section during the sticky hero animation. */
+.scroll .hero { z-index:4; padding-top:clamp(8rem, 19vh, 13rem); overflow:visible; }
+.hero .grid { mask-image: none; opacity: .65; overflow:hidden; border-radius:inherit; }
+.hero .content { width: min(100%, 1000px); }
+.hero .content h1 { font-size: clamp(3.5rem, 5.65vw, 5.5rem); line-height: 1; }
+/* The actual home is landing-primary, not the legacy React slider. */
+.hero .content h1,.hero .content .eyebrow { animation:none; }
+.hero .content .description { max-width:690px; margin:1.8rem auto 0; font-size:clamp(1rem,1.45vw,1.3rem); line-height:1.55; color:#d4d4d4; opacity:var(--hero-description-opacity,1); }
+.hero .artwork {
+  position: absolute;
+  z-index: 1;
+  top: clamp(445px, 55svh, 580px);
+  left: 50%;
+  width: min(50vw, 580px);
+  margin:0;
+  translate: -50% 0;
+  transform: translateY(calc(-1 * var(--widget-shift, 0px)));
+  pointer-events: none;
+}
+.artwork img { display:block; width:100%; height:auto; }
+
+@media (max-width: 760px) {
+  .scroll .hero { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: auto; min-height: 0; padding: 9rem 0 0; }
+  .hero .content { width: 100%; padding: 0 20px; }
+  .hero .content h1 { font-size: clamp(2.25rem, 9vw, 3.4rem); line-height: 1.03; }
+  .hero .content .description { font-size:1rem; opacity:1; }
+  .hero .artwork { position:relative; flex:none; top:auto; left:auto; width:min(80%,370px); margin:-25px auto 0; translate:none; transform:none; }
+}
+@media (max-width:520px) { .hero .content .description { margin-top:1.3rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero .content .description { opacity:1; }
+  .hero .artwork { transform:none !important; }
+}
