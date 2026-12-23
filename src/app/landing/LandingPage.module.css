@@ -160,12 +160,9 @@
   .tagGrid li { transform:none; }
 }
 @media(max-width:760px){
-  .heroScroll { height:auto; min-height:0; }
-  .hero { position:relative; height:max(720px,100svh); min-height:0; }
-  .heroContent { transform:none; opacity:1; }
-  .heroContent > p:not(.heroEyebrow),.heroActions { opacity:1; }
-  .widgetField { transform:none; opacity:1; }
-  .widgetE,.widgetF,.widgetG,.widgetH,.widgetI { display:none; }
+  .heroScroll { height:calc(max(100svh, 650px) + 400px); min-height:0; }
+  .hero:has([data-chat-active]) .heroContent { transform:none; }
+  .heroCaptureForm .heroInput { font-size:16px; }
   .marquee { margin-top:0; }
   .routerSection { grid-template-columns:1fr; min-height:0; padding:1rem; }
   .routerPanel { min-height:410px; padding:2rem; }
