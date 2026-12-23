@@ -171,6 +171,7 @@ export default function LandingExperience() {
     const root = rootRef.current;
     if (!root) return;
     const hero = root.querySelector<HTMLElement>("[data-hero]");
+    const heroArtwork = hero?.querySelector<HTMLElement>("[data-hero-artwork]");
     const cards = [...root.querySelectorAll<HTMLElement>("[data-case]")];
     const manifestoWrap = root.querySelector<HTMLElement>("[data-manifesto-wrap]");
     const manifesto = manifestoWrap?.querySelector<HTMLElement>("[data-manifesto]");
@@ -190,14 +191,23 @@ export default function LandingExperience() {
         const actions = hero?.querySelector<HTMLElement>("[data-hero-actions]");
         // The inline chat lives inside the hero actions; keep it interactive while open.
         const chatActive = Boolean(actions?.querySelector("[data-chat-active]"));
-        if (actions) actions.inert = !chatActive && !reduced.matches && window.innerWidth > 760 && y >= 390;
+        if (actions) actions.inert = !chatActive && !reduced.matches && y >= 390;
         if (hero && !reduced.matches) {
           hero.style.setProperty("--hero-shift", `${Math.min(225, Math.max(0, y - 40))}px`);
           hero.style.setProperty("--hero-title-opacity", String(1 - .7 * Math.min(1, Math.max(0, (y - 400) / 200))));
           hero.style.setProperty("--hero-description-opacity", String(1 - Math.min(1, Math.max(0, (y - 120) / 150))));
           hero.style.setProperty("--hero-action-opacity", chatActive ? "1" : String(1 - Math.min(1, Math.max(0, (y - 260) / 130))));
-          const widgetShift = y <= 200 ? y * 1.24 : 248 + (y - 200) * .935;
-          hero.style.setProperty("--widget-shift", `${Math.min(435, Math.max(0, widgetShift))}px`);
+          const rawWidgetShift = y <= 200 ? y * 1.24 : 248 + (y - 200) * .935;
+          let widgetShift = Math.min(435, Math.max(0, rawWidgetShift));
+          if (heroArtwork && window.innerWidth <= 760) {
+            // On mobile the portrait is narrower than the desktop one. Limit its
+            // rise so the feet always overlap the next marquee section by 30px
+            // instead of leaving an empty gap above it.
+            const artworkTop = parseFloat(getComputedStyle(heroArtwork).top) || 0;
+            const availableRise = Math.max(0, artworkTop + heroArtwork.offsetHeight - hero.offsetHeight - 30);
+            widgetShift *= Math.min(1, availableRise / 435);
+          }
+          hero.style.setProperty("--widget-shift", `${widgetShift}px`);
           hero.style.setProperty("--widget-opacity", String(1 - .7 * Math.min(1, Math.max(0, (y - 400) / 200))));
         }
         if (manifestoWrap && manifesto && manifestoImage && manifestoInner && story) {
@@ -398,8 +408,8 @@ export default function LandingExperience() {
             <p className={heroStyles.description}><LandingText text="Diseñamos sitios web, aplicaciones, software y estrategias digitales que conectan tu marca con nuevas oportunidades." mode="words" duration={1} /></p>
             <div className={styles.heroActions} data-hero-actions><LandingChat /></div>
           </div>
-          <div className={heroStyles.artwork} aria-hidden="true">
-            <Image src="/assets/img/landing/atlas.png" alt="" width={1664} height={2496} sizes="(max-width: 760px) 90vw, (max-width: 1200px) 60vw, 720px" />
+          <div className={heroStyles.artwork} data-hero-artwork aria-hidden="true">
+            <Image src="/assets/img/landing/atlas.png" alt="" width={1664} height={2496} sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" />
           </div>
         </section>
       </div>
