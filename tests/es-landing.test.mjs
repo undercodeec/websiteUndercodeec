@@ -9,13 +9,13 @@ test("la página de España reutiliza la composición de marketing", async () =>
   const page = await read("src/app/es/page.tsx");
 
   assert.match(page, /import MainLayout from "@\/layouts\/Main";/);
-  assert.match(page, /import \{ PrimaryHeader \} from "@\/components\/Primary";/);
+  assert.match(page, /import SiteHeader from "@\/components\/SiteHeader";/);
   assert.match(page, /import MarketingHero from "@\/components\/Marketing\/MarketingHero";/);
   assert.match(page, /import MarketingIntro from "@\/components\/Marketing\/MarketingIntro";/);
   assert.match(page, /import EspanaPrimaryContent from "@\/components\/Marketing\/EspanaPrimaryContent";/);
   assert.match(page, /import ServiciosPrimaryFooter from "@\/components\/Servicios\/ServiciosPrimaryFooter";/);
   assert.match(page, /import styles from "\.\.\/marketing-para-tu-negocio\/MarketingPage\.module\.css";/);
-  assert.match(page, /<PrimaryHeader\s*\/>/);
+  assert.match(page, /<SiteHeader\s*\/>/);
   assert.match(page, /<MarketingHero[\s\S]*regionMeta="ES — 2026"/);
   assert.match(page, /<MarketingIntro[\s\S]*title="Una agencia digital España para proyectos que necesitan avanzar"/);
   assert.match(page, /<EspanaPrimaryContent\s*\/>/);

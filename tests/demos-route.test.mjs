@@ -42,8 +42,8 @@ test("uses the root site's hero, logo, navigation, and service submenus", async 
     "utf8",
   );
 
-  assert.match(page, /class="light w-mod-js"/);
-  assert.match(page, /color-scheme:\s*light/);
+  assert.match(page, /class="dark w-mod-js"/);
+  assert.match(page, /color-scheme:\s*dark/);
   assert.doesNotMatch(page, /aria-label="Toggle colour theme"/);
   assert.doesNotMatch(page, /\bmode-toggle=/);
   assert.doesNotMatch(animationRuntime, /\[mode-toggle\]/);

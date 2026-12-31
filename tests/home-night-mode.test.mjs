@@ -12,5 +12,5 @@ test("root header logo becomes white in dark mode", async () => {
     styles,
     /html\.dark\s+\.hud-brand-logo\s*\{\s*filter:\s*brightness\(0\)\s+invert\(1\);/,
   );
-  assert.match(page, /home-night-mode\.css\?v=20261023-header-logo-white/);
+  assert.match(page, /home-night-mode\.css\?v=20261230-night-ink/);
 });
