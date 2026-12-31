@@ -1,12 +1,12 @@
 (() => {
-  const storageKey = "undercodeec-home-theme";
+  const storageKey = "undercodeec-theme-v2";
   const root = document.documentElement;
 
   const getSavedTheme = () => {
     try {
-      return window.localStorage.getItem(storageKey) === "dark" ? "dark" : "light";
+      return window.localStorage.getItem(storageKey) === "light" ? "light" : "dark";
     } catch {
-      return "light";
+      return "dark";
     }
   };
 

@@ -192,10 +192,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning={true}>
+    <html lang="es" className="dark" data-theme="dark" suppressHydrationWarning={true}>
       <head>
         <Script id="site-theme-init" strategy="beforeInteractive">
-          {`(function(){try{var t=localStorage.getItem('undercodeec-home-theme')==='dark'?'dark':'light';var r=document.documentElement;r.classList.remove(t==='dark'?'light':'dark');r.classList.add(t);r.dataset.theme=t;}catch(e){document.documentElement.classList.add('light');document.documentElement.dataset.theme='light';}})();`}
+          {`(function(){try{var t=localStorage.getItem('undercodeec-theme-v2')==='light'?'light':'dark';var r=document.documentElement;r.classList.remove(t==='dark'?'light':'dark');r.classList.add(t);r.dataset.theme=t;}catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}})();`}
         </Script>
         <Script id="consent-default" strategy="beforeInteractive">
           {`window.dataLayer=window.dataLayer||[];

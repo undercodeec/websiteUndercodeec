@@ -1,5 +1,5 @@
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import ContactPrimaryContent from "@/components/Contact/ContactPrimaryContent";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -9,7 +9,7 @@ export default function ContactoPage() {
   return (
     <MainLayout>
       <div className={styles.page} data-contact-page data-primary-page>
-        <PrimaryHeader />
+        <SiteHeader />
         <main className="contact-page style-5">
           <PrimaryPageHero
             label="Hablemos de la próxima etapa de tu negocio"

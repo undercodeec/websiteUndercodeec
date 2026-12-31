@@ -1,5 +1,5 @@
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import MarketingHero from "@/components/Marketing/MarketingHero";
 import MobileAppsPrimaryContent from "@/components/App/MobileAppsPrimaryContent";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -46,7 +46,7 @@ export default function AplicacionesMovilesPage() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           <MarketingHero
             label="Desarrollo de Aplicaciones Móviles"

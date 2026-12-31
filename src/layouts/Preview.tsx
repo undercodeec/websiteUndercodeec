@@ -1,24 +1,15 @@
 "use client";
 
-import { useEffect, useRef, ReactNode } from "react";
+import { useEffect, ReactNode } from "react";
 import Script from "next/script";
-import navbarScrollEffect from "@/common/navbarScrollEffect";
 import initScrollAnimations from "@/common/initScrollAnimations";
-import Navbar from "@/components/Navbars/PreviewNav";
+import SiteHeader from "@/components/SiteHeader";
 
 interface PreviewLayoutProps {
   children: ReactNode;
 }
 
 const PreviewLayout = ({ children }: PreviewLayoutProps) => {
-  const navbarRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (navbarRef.current) {
-      navbarScrollEffect(navbarRef.current);
-    }
-  }, []);
-
   useEffect(() => {
     initScrollAnimations();
   }, []);
@@ -27,7 +18,7 @@ const PreviewLayout = ({ children }: PreviewLayoutProps) => {
     <>
       <link rel="stylesheet" href="/landing-preview/css/preview-style.css" />
       <Script src="/assets/js/lib/bootstrap.bundle.min.js" strategy="afterInteractive" />
-      <Navbar navbarRef={navbarRef} />
+      <SiteHeader />
       <main>{children}</main>
     </>
   );

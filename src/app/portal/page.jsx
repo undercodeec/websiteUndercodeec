@@ -184,12 +184,12 @@ export default function PortalClientes() {
 
   // ---- Render ----
   if (booting) {
-    return <div style={S.centered}>Cargando...</div>;
+    return <div style={S.centered} data-portal-page>Cargando...</div>;
   }
 
   if (!me) {
     return (
-      <div style={S.authWrap}>
+      <div style={S.authWrap} data-portal-page>
         <div style={S.authCard}>
           <h1 style={S.authTitle}>Portal de clientes</h1>
           <p style={S.authSubtitle}>
@@ -254,7 +254,7 @@ export default function PortalClientes() {
     : { label: 'Registrado', color: '#3b82f6' };
 
   return (
-    <div style={S.dashWrap}>
+    <div style={S.dashWrap} data-portal-page>
       <header style={S.dashHeader}>
         <div>
           <h1 style={S.dashTitle}>Hola, {me.user?.name || 'cliente'}</h1>

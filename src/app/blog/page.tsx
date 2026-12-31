@@ -1,5 +1,5 @@
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import BlogGrid from "@/components/Blog/BlogGrid";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -9,7 +9,7 @@ export default function BlogPage() {
   return (
     <MainLayout>
       <div className={styles.page} data-blog-page data-primary-page>
-        <PrimaryHeader />
+        <SiteHeader />
         <main className="blog-page style-5">
           <PrimaryPageHero
             label="Blog Undercode sobre tecnología, inteligencia artificial y crecimiento digital"

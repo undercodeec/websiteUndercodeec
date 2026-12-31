@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryServiceHero from "@/components/Marketing/MarketingHero";
 import SoftwarePrimaryContent from "@/components/Software/SoftwarePrimaryContent";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -54,7 +54,7 @@ export default function SoftwareParaTuNegocioPage() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           <PrimaryServiceHero
             label="Software empresarial a medida para tu negocio"

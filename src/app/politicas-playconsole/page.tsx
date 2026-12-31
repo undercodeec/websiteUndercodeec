@@ -1,7 +1,7 @@
 "use client";
 
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import PoliticaContenido from "@/components/Navbars/PlayConsole";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -14,7 +14,7 @@ export default function PoliticasPlayConsolePage() {
   return (
     <MainLayout>
       <div className={styles.page} data-policies-page data-primary-page>
-        <PrimaryHeader />
+        <SiteHeader />
         <main className="politica-playconsole">
           <PrimaryPageHero
             label="Políticas de privacidad y contenido de Undercodeec"

@@ -4,7 +4,8 @@
   data-wf-page="64cf4cc8c9b14fe4cb3c54b7"
   data-wf-site="64cf4cc8c9b14fe4cb3c54b4"
   lang="es"
-  class="light w-mod-js"
+  class="dark w-mod-js"
+  data-theme="dark"
   style="--vh: 10.8px"
 >
   <head>
@@ -102,6 +103,10 @@
 
     <style>
       html {
+        color-scheme: dark;
+      }
+
+      html.light {
         color-scheme: light;
       }
 
@@ -417,17 +422,6 @@
       html.dark .hsc-track .h-c {
         color: white;
       }
-      html.dark .s.is-hsc [hsc-img] svg {
-        filter: brightness(0) invert(1) !important;
-        mix-blend-mode: normal !important;
-      }
-      html.dark .s.is-hsc #hsc-expansion-gradient stop {
-        stop-color: #fff !important;
-      }
-      html.dark .s.is-hsc .hsc-img-path {
-        fill: #fff !important;
-        stroke: none !important;
-      }
       html.dark .s.is-hsc .hsc-text-w {
         z-index: 3;
       }
@@ -544,7 +538,7 @@
     />
     <link
       rel="stylesheet"
-      href="/landing-primary/css/home-night-mode.css?v=20261023-header-logo-white"
+      href="/landing-primary/css/home-night-mode.css?v=20261230-night-ink"
     />
     <link
       rel="stylesheet"
@@ -566,7 +560,7 @@
       type="module"
       src="/landing-primary/js/whatsapp-floating.js"
     ></script>
-    <script src="/landing-primary/js/home-night-mode.js" defer></script>
+    <script src="/landing-primary/js/home-night-mode.js?v=20261230-night-ink" defer></script>
     <script src="/landing-primary/js/responsive-orb-motion.js" defer></script>
     <script
       src="/landing-primary/js/home-hero-particles.js?v=20261202-particle-fidelity"
@@ -660,8 +654,602 @@
         }
       }
     </style>
+    <style id="uc-site-header-css">
+      /* Header estilo /landing para la home (mantiene el menú original del sitio) */
+      .hud-brand-w,
+      .hud-nav-w,
+      .hud-menu-o {
+        display: none !important;
+      }
+
+      .uc-header {
+        --uc-ink: #1d1d1d;
+        --uc-pink: #f06ba8;
+        --uc-yellow: #facb0e;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 76px;
+        z-index: 50;
+        padding: 0 12px;
+        pointer-events: none;
+        transition: top .25s ease;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        color: #fff;
+      }
+
+      .uc-header *,
+      .uc-header *::before,
+      .uc-header *::after {
+        box-sizing: border-box;
+      }
+
+      .uc-header a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .uc-header a:focus-visible,
+      .uc-header button:focus-visible {
+        outline: 3px solid var(--uc-pink);
+        outline-offset: 4px;
+      }
+
+      .uc-nav {
+        display: flex;
+        width: 100%;
+        max-width: 1512px;
+        height: 68px;
+        margin: auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0 10px 0 24px;
+        border-radius: 0 0 22px 22px;
+        background: #1d1d1d;
+        color: #fff;
+        pointer-events: auto;
+        box-shadow: 0 4px 26px rgba(0, 0, 0, .16);
+      }
+
+      .uc-brand {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        flex: none;
+        font-size: 1.38rem;
+        line-height: 1;
+        letter-spacing: -.07em;
+      }
+
+      .uc-brand img {
+        width: 34px;
+        height: 34px;
+        filter: brightness(0) invert(1);
+      }
+
+      .uc-brand strong {
+        font-weight: 800;
+      }
+
+      .uc-brand strong span {
+        color: var(--uc-pink);
+      }
+
+      .uc-nav-links {
+        display: flex;
+        align-items: center;
+        gap: clamp(1rem, 2vw, 2.4rem);
+        font-size: .87rem;
+      }
+
+      .uc-nav-links a:hover {
+        color: var(--uc-yellow);
+      }
+
+      .uc-dropdown {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .uc-dropdown-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+      }
+
+      .uc-dropdown-toggle svg {
+        flex: none;
+        transition: transform .2s ease;
+      }
+
+      .uc-dropdown:hover .uc-dropdown-toggle svg,
+      .uc-dropdown:focus-within .uc-dropdown-toggle svg {
+        transform: rotate(180deg);
+      }
+
+      .uc-dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        display: none;
+        flex-direction: column;
+        gap: .1rem;
+        min-width: 250px;
+        padding: .45rem;
+        border: 1px solid #555;
+        border-radius: 0 0 14px 14px;
+        background: #1d1d1d;
+        box-shadow: 0 20px 30px #0008;
+        transform: translateX(-50%);
+        z-index: 60;
+      }
+
+      .uc-dropdown-menu::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 0;
+        right: 0;
+        height: 12px;
+      }
+
+      .uc-dropdown:hover .uc-dropdown-menu,
+      .uc-dropdown:focus-within .uc-dropdown-menu {
+        display: flex;
+      }
+
+      .uc-dropdown-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .65rem .75rem;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .uc-dropdown-link:hover {
+        background: rgba(255, 255, 255, .06);
+      }
+
+      .uc-badge {
+        flex: none;
+        padding: .1rem .4rem;
+        border-radius: 999px;
+        background: var(--uc-yellow);
+        color: var(--uc-ink);
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .02em;
+      }
+
+      .uc-nav-end {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+      }
+
+      .uc-nav-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        padding: .85rem 1.1rem;
+        border-radius: 9px;
+        color: var(--uc-ink) !important;
+        background: var(--uc-yellow);
+        font-weight: 700;
+        white-space: nowrap;
+        transition: background .2s, transform .2s;
+      }
+
+      .uc-nav-cta:hover {
+        background: #ffdf54;
+        transform: translateY(-2px);
+      }
+
+      .uc-theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid #555;
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        font-family: inherit;
+        font-size: 1rem;
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .uc-theme-toggle:hover {
+        border-color: var(--uc-yellow);
+        color: var(--uc-yellow);
+      }
+
+      .uc-theme-icon {
+        display: block;
+        font-size: 1.05rem;
+        line-height: 1;
+      }
+
+      .uc-theme-toggle-mobile {
+        display: none;
+      }
+
+      .uc-menu-toggle {
+        display: none;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        background: transparent;
+        border: 1px solid #666;
+        border-radius: 8px;
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .uc-menu-toggle svg {
+        display: block;
+      }
+
+      .uc-icon-close {
+        display: none !important;
+      }
+
+      .uc-header.is-menu-open .uc-icon-menu {
+        display: none !important;
+      }
+
+      .uc-header.is-menu-open .uc-icon-close {
+        display: block !important;
+      }
+
+      /* Animated link text */
+      .uc-anim {
+        display: inline;
+      }
+
+      .uc-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .uc-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .uc-char-clip {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: bottom;
+      }
+
+      .uc-char {
+        position: relative;
+        display: inline-block;
+        transition: transform .4s cubic-bezier(.76, 0, .24, 1) var(--uc-delay, 0ms);
+      }
+
+      .uc-char-copy {
+        position: absolute;
+        top: 100%;
+        left: 0;
+      }
+
+      .uc-header a:hover .uc-char,
+      .uc-header a:focus-visible .uc-char {
+        transform: translateY(-100%);
+        transition-duration: .5s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .uc-char {
+          transition: none;
+        }
+
+        .uc-header a:hover .uc-char,
+        .uc-header a:focus-visible .uc-char {
+          transform: none;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .uc-header {
+          height: 66px;
+          margin-bottom: -66px;
+        }
+
+        .uc-nav {
+          height: 60px;
+          padding: 0 8px 0 14px;
+        }
+
+        .uc-brand {
+          font-size: 1.17rem;
+        }
+
+        .uc-brand img {
+          width: 28px;
+          height: 28px;
+        }
+
+        .uc-nav-cta {
+          padding: .65rem .75rem;
+          gap: .5rem;
+          font-size: .78rem;
+        }
+
+        .uc-nav-end > .uc-theme-toggle {
+          display: none;
+        }
+
+        .uc-theme-toggle-mobile {
+          display: flex;
+          width: 100%;
+          height: auto;
+          justify-content: center;
+          margin-top: .5rem;
+          padding: .75rem .8rem;
+        }
+
+        .uc-menu-toggle {
+          display: grid;
+        }
+
+        .uc-nav-links {
+          position: absolute;
+          top: 61px;
+          left: 12px;
+          right: 12px;
+          display: none;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          max-height: calc(100dvh - 80px);
+          overflow-y: auto;
+          padding: .6rem;
+          border: 1px solid #555;
+          border-radius: 0 0 15px 15px;
+          background: #1d1d1d;
+          box-shadow: 0 20px 30px #0008;
+        }
+
+        .uc-header.is-menu-open .uc-nav-links {
+          display: flex;
+        }
+
+        .uc-nav-links a {
+          padding: .8rem;
+          border-bottom: 1px solid #555;
+        }
+
+        .uc-dropdown {
+          display: block;
+        }
+
+        .uc-dropdown-toggle {
+          justify-content: space-between;
+        }
+
+        .uc-dropdown-toggle svg {
+          display: none;
+        }
+
+        .uc-dropdown-menu {
+          position: static;
+          display: flex;
+          min-width: 0;
+          padding: 0 0 0 .8rem;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+          transform: none;
+        }
+
+        .uc-dropdown-menu::before {
+          display: none;
+        }
+
+        .uc-dropdown-link {
+          padding: .7rem .8rem;
+          border-bottom: 1px solid #555;
+          white-space: normal;
+        }
+      }
+    </style>
   </head>
   <body data-start="hidden">
+    <div class="uc-header" role="banner" aria-label="Cabecera de Undercode">
+      <nav class="uc-nav" aria-label="Navegación principal">
+        <a href="/" class="uc-brand" aria-label="Undercode — inicio">
+          <img src="/assets/img/undercode-logo.png" width="34" height="34" alt="" />
+          <strong>undercode<span>.</span></strong>
+        </a>
+        <div class="uc-nav-links" id="site-header-menu">
+          <a href="/"><span class="uc-anim" data-uc-anim="Inicio">Inicio</span></a>
+          <div class="uc-dropdown">
+            <a href="/servicios" class="uc-dropdown-toggle">
+              <span class="uc-anim" data-uc-anim="Servicios">Servicios</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </a>
+            <div class="uc-dropdown-menu">
+              <a href="/aplicaciones-moviles" class="uc-dropdown-link">
+                <span class="uc-anim" data-uc-anim="Aplicaciones móviles">Aplicaciones móviles</span>
+                <span class="uc-badge">Nuevo</span>
+              </a>
+              <a href="/marketing-para-tu-negocio" class="uc-dropdown-link">
+                <span class="uc-anim" data-uc-anim="Marketing para tu negocio.">Marketing para tu negocio.</span>
+                <span class="uc-badge">Hot</span>
+              </a>
+              <a href="/software-para-tu-negocio" class="uc-dropdown-link">
+                <span class="uc-anim" data-uc-anim="Software para tu negocio">Software para tu negocio</span>
+              </a>
+            </div>
+          </div>
+          <a href="/nuestra-trayectoria"><span class="uc-anim" data-uc-anim="Nuestra trayectoria">Nuestra trayectoria</span></a>
+          <a href="/blog"><span class="uc-anim" data-uc-anim="Blog">Blog</span></a>
+          <a href="/contacto"><span class="uc-anim" data-uc-anim="Contáctanos">Contáctanos</span></a>
+          <button type="button" class="uc-theme-toggle uc-theme-toggle-mobile" data-uc-theme-toggle aria-pressed="true" aria-label="Cambiar a modo día">
+            <span class="uc-theme-icon" data-uc-theme-icon aria-hidden="true">☀︎</span>
+          </button>
+        </div>
+        <div class="uc-nav-end">
+          <button type="button" class="uc-theme-toggle" data-uc-theme-toggle aria-pressed="true" aria-label="Cambiar a modo día">
+            <span class="uc-theme-icon" data-uc-theme-icon aria-hidden="true">☀︎</span>
+          </button>
+          <a href="/#reserva_agenda" class="uc-nav-cta">
+            <span class="uc-anim" data-uc-anim="Agendar reunión">Agendar reunión</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <button type="button" class="uc-menu-toggle" data-uc-menu-toggle aria-label="Abrir menú" aria-expanded="false" aria-controls="site-header-menu">
+            <svg class="uc-icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            <svg class="uc-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+    <script>
+      (function () {
+        var header = document.querySelector(".uc-header");
+        if (!header) return;
+
+        var menuButton = header.querySelector("[data-uc-menu-toggle]");
+        var menu = header.querySelector(".uc-nav-links");
+
+        var setMenu = function (open) {
+          header.classList.toggle("is-menu-open", open);
+          menuButton.setAttribute("aria-expanded", String(open));
+          menuButton.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+        };
+
+        menuButton.addEventListener("click", function () {
+          setMenu(!header.classList.contains("is-menu-open"));
+        });
+
+        menu.addEventListener("click", function (event) {
+          if (event.target.closest("a")) setMenu(false);
+        });
+
+        window.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && header.classList.contains("is-menu-open")) {
+            setMenu(false);
+            menuButton.focus();
+          }
+        });
+
+        /* Animated navigation text */
+        var splitText = function (text) {
+          var visual = document.createElement("span");
+          visual.setAttribute("aria-hidden", "true");
+          text.split(/(\s+)/).forEach(function (word) {
+            if (/^\s+$/.test(word)) {
+              visual.appendChild(document.createTextNode(word));
+              return;
+            }
+            var wordSpan = document.createElement("span");
+            wordSpan.className = "uc-word";
+            Array.from(word).forEach(function (character) {
+              var clip = document.createElement("span");
+              clip.className = "uc-char-clip";
+              var charSpan = document.createElement("span");
+              charSpan.className = "uc-char";
+              charSpan.setAttribute("data-uc-char", "");
+              charSpan.appendChild(document.createTextNode(character));
+              var copy = document.createElement("span");
+              copy.className = "uc-char-copy";
+              copy.textContent = character;
+              charSpan.appendChild(copy);
+              clip.appendChild(charSpan);
+              wordSpan.appendChild(clip);
+            });
+            visual.appendChild(wordSpan);
+          });
+          return visual;
+        };
+
+        header.querySelectorAll("[data-uc-anim]").forEach(function (el) {
+          var text = el.getAttribute("data-uc-anim") || el.textContent || "";
+          el.textContent = "";
+          var sr = document.createElement("span");
+          sr.className = "uc-sr";
+          sr.textContent = text;
+          el.appendChild(sr);
+          el.appendChild(splitText(text));
+        });
+
+        header.querySelectorAll(".uc-anim").forEach(function (el) {
+          var characters = Array.from(el.querySelectorAll("[data-uc-char]"));
+          var order = characters.map(function (_, index) { return index; });
+          for (var index = order.length - 1; index > 0; index -= 1) {
+            var randomIndex = Math.floor(Math.random() * (index + 1));
+            var temp = order[index];
+            order[index] = order[randomIndex];
+            order[randomIndex] = temp;
+          }
+          order.forEach(function (charIndex, sequence) {
+            characters[charIndex].style.setProperty("--uc-delay", (sequence * 30) + "ms");
+          });
+        });
+
+        /* Home night mode toggle (same preference as the original HUD control) */
+        var storageKey = "undercodeec-theme-v2";
+        var root = document.documentElement;
+        var toggles = Array.from(header.querySelectorAll("[data-uc-theme-toggle]"));
+
+        var applyTheme = function (theme) {
+          var isDark = theme === "dark";
+          root.classList.toggle("dark", isDark);
+          root.classList.toggle("light", !isDark);
+          root.dataset.theme = theme;
+          toggles.forEach(function (button) {
+            button.setAttribute("aria-pressed", String(isDark));
+            button.setAttribute("aria-label", isDark ? "Cambiar a modo día" : "Cambiar a modo noche");
+            var icon = button.querySelector("[data-uc-theme-icon]");
+            if (icon) icon.textContent = isDark ? "☀︎" : "☾";
+          });
+        };
+
+        toggles.forEach(function (button) {
+          button.addEventListener("click", function () {
+            var next = root.classList.contains("dark") ? "light" : "dark";
+            applyTheme(next);
+            try {
+              window.localStorage.setItem(storageKey, next);
+            } catch (error) {
+              /* The chosen theme still works when storage is unavailable. */
+            }
+          });
+        });
+
+        var savedTheme = "dark";
+        try {
+          savedTheme = window.localStorage.getItem(storageKey) === "light" ? "light" : "dark";
+        } catch (error) {
+          /* Use the default dark theme when storage is unavailable. */
+        }
+        applyTheme(savedTheme);
+      })();
+    </script>
     <div class="embed">
       <div class="css-global w-embed">
         <style>

@@ -5,5 +5,5 @@
 }
 
 :global(body:has([data-not-found-page])) {
-  background: var(--primary-main-light);
+  background: var(--primary-theme-paper);
 }

@@ -1,5 +1,5 @@
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import BlogPost from "@/components/Blog/BlogPost";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -35,7 +35,7 @@ export default function BlogDetailClient({ post }: { post?: BlogPostData }) {
   return (
     <MainLayout>
       <div className={styles.page} data-blog-detail-page data-primary-page>
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           {post ? (
             <>
