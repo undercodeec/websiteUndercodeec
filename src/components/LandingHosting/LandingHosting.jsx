@@ -271,12 +271,12 @@ const PlanCard = ({ plan, index }) => {
         style={{
           background: plan.featured
             ? "linear-gradient(135deg, #150e23, #600B56)"
-            : "#fff",
-          color: plan.featured ? "#fff" : "inherit",
-          border: plan.featured ? "none" : "1px solid #eee",
+            : "#252525",
+          color: plan.featured ? "#fff" : "#f4f4f4",
+          border: plan.featured ? "none" : "1px solid rgba(255,255,255,0.14)",
           boxShadow: plan.featured
             ? "0 20px 40px rgba(186, 39, 244, 0.3)"
-            : "0 4px 20px rgba(0,0,0,0.04)",
+            : "0 4px 20px rgba(0,0,0,0.35)",
           transformOrigin: "center center",
           transformStyle: "preserve-3d",
         }}
@@ -315,7 +315,7 @@ const PlanCard = ({ plan, index }) => {
                   plan.featured
                     ? { color: "#fff" }
                     : {
-                        background: "linear-gradient(135deg, #150e23, #600B56)",
+                        background: "linear-gradient(135deg, #f06ba8, #facb0e)",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                       }
@@ -337,10 +337,10 @@ const PlanCard = ({ plan, index }) => {
             color: plan.featured ? "#600b56" : "transparent",
             background: plan.featured
               ? "#fff"
-              : "linear-gradient(135deg, #150e23, #600B56)",
+              : "linear-gradient(135deg, #f06ba8, #facb0e)",
             WebkitBackgroundClip: plan.featured ? "unset" : "text",
             WebkitTextFillColor: plan.featured ? "unset" : "transparent",
-            borderColor: plan.featured ? "#fff" : "#600B56",
+            borderColor: plan.featured ? "#fff" : "#facb0e",
           }}
         >
           Contratar plan
@@ -457,14 +457,20 @@ const LandingHosting = () => {
 
   return (
     <>
-      <main className="landing-hosting">
+      <main
+        className="landing-hosting"
+        style={{ background: "#1d1d1d", color: "#f4f4f4" }}
+      >
         {/* HERO */}
         <section
           ref={heroRef}
           className="tw-relative tw-overflow-hidden"
-          style={{ paddingTop: "20px", paddingBottom: "100px" }}
+          style={{ paddingTop: "110px", paddingBottom: "100px" }}
         >
-          <div className="tw-absolute tw-inset-0 gradient-bg tw-z-0 tw-pointer-events-none" />
+          <div
+            className="tw-absolute tw-inset-0 gradient-bg tw-z-0 tw-pointer-events-none"
+            style={{ background: "#1d1d1d" }}
+          />
 
           <div className="tw-absolute tw-inset-0 tw-flex tw-items-center tw-justify-center tw-pointer-events-none tw-z-[1]">
             <img
@@ -485,8 +491,8 @@ const LandingHosting = () => {
                   data-hero-anim
                   className="badge mb-3 px-3 py-2"
                   style={{
-                    background: "rgba(96, 11, 86, 0.1)",
-                    color: "#600b56",
+                    background: "rgba(240, 107, 168, 0.16)",
+                    color: "#f7b9d8",
                     fontSize: "14px",
                     fontWeight: 600,
                     opacity: 0,
@@ -501,6 +507,7 @@ const LandingHosting = () => {
                     fontSize: "clamp(32px, 5vw, 56px)",
                     fontWeight: 700,
                     lineHeight: 1.1,
+                    backgroundImage: "linear-gradient(90deg, #f06ba8 0%, #facb0e 100%)",
                     opacity: 0,
                   }}
                 >
@@ -511,7 +518,7 @@ const LandingHosting = () => {
                   className="mb-4"
                   style={{
                     fontSize: "18px",
-                    color: "#333",
+                    color: "#d0d0d0",
                     maxWidth: "600px",
                     lineHeight: 1.7,
                     opacity: 0,
@@ -554,18 +561,18 @@ const LandingHosting = () => {
                 <div
                   data-hero-anim
                   className="mt-4 d-flex flex-wrap gap-4"
-                  style={{ fontSize: "14px", color: "#555", opacity: 0 }}
+                  style={{ fontSize: "14px", color: "#bdbdbd", opacity: 0 }}
                 >
                   <span>
-                    <i className="bi bi-check-circle me-2" style={{ color: "#600b56" }}></i>
+                    <i className="bi bi-check-circle me-2" style={{ color: "#f06ba8" }}></i>
                     Dominio .com gratis
                   </span>
                   <span>
-                    <i className="bi bi-check-circle me-2" style={{ color: "#600b56" }}></i>
+                    <i className="bi bi-check-circle me-2" style={{ color: "#f06ba8" }}></i>
                     Activación en 24 h
                   </span>
                   <span>
-                    <i className="bi bi-check-circle me-2" style={{ color: "#600b56" }}></i>
+                    <i className="bi bi-check-circle me-2" style={{ color: "#f06ba8" }}></i>
                     Sin permanencia
                   </span>
                 </div>
@@ -592,7 +599,7 @@ const LandingHosting = () => {
         <section
           ref={trustBarRef}
           className="py-4 border-bottom"
-          style={{ background: "#f8f9fa" }}
+          style={{ background: "#252525", borderColor: "rgba(255,255,255,0.12)" }}
         >
           <div className="container">
             <div className="row text-center g-3">
@@ -600,7 +607,7 @@ const LandingHosting = () => {
                 <div
                   suppressHydrationWarning
                   className="fw-bold"
-                  style={{ fontSize: "28px", color: "#600b56" }}
+                  style={{ fontSize: "28px", color: "#facb0e" }}
                   data-counter-value="100"
                   data-counter-prefix="+"
                 >
@@ -609,13 +616,13 @@ const LandingHosting = () => {
                 <div className="text-muted small">Sitios hospedados</div>
               </div>
               <div className="col-6 col-md-3">
-                <div className="fw-bold" style={{ fontSize: "28px", color: "#600b56" }}>
+                <div className="fw-bold" style={{ fontSize: "28px", color: "#facb0e" }}>
                   99.9%
                 </div>
                 <div className="text-muted small">Uptime garantizado</div>
               </div>
               <div className="col-6 col-md-3">
-                <div className="fw-bold" style={{ fontSize: "28px", color: "#600b56" }}>
+                <div className="fw-bold" style={{ fontSize: "28px", color: "#facb0e" }}>
                   .com
                 </div>
                 <div className="text-muted small">Dominio incluido en todos los planes</div>
@@ -623,7 +630,7 @@ const LandingHosting = () => {
               <div className="col-6 col-md-3">
                 <div
                   className="fw-bold"
-                  style={{ fontSize: "28px", color: "#600b56" }}
+                  style={{ fontSize: "28px", color: "#facb0e" }}
                   data-counter-value="24"
                   data-counter-suffix=" h"
                   suppressHydrationWarning
@@ -647,7 +654,7 @@ const LandingHosting = () => {
               <span
                 className="text-uppercase fw-bold"
                 style={{
-                  background: "linear-gradient(135deg, #150e23, #600B56)",
+                  background: "linear-gradient(135deg, #f06ba8, #facb0e)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   letterSpacing: "2px",
@@ -680,14 +687,14 @@ const LandingHosting = () => {
         {/* CARACTERÍSTICAS */}
         <section
           className="py-5"
-          style={{ background: "#ffffff", paddingTop: "80px", paddingBottom: "80px" }}
+          style={{ background: "#151515", paddingTop: "80px", paddingBottom: "80px" }}
         >
           <div className="container">
             <div className="text-center mb-5 animate-fadeUp">
               <span
                 className="text-uppercase fw-bold"
                 style={{
-                  background: "linear-gradient(135deg, #150e23, #600B56)",
+                  background: "linear-gradient(135deg, #f06ba8, #facb0e)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   letterSpacing: "2px",
@@ -719,9 +726,9 @@ const LandingHosting = () => {
                   <div
                     className="h-100 p-4 rounded-3"
                     style={{
-                      background: "#fff",
-                      border: "1px solid #eee",
-                      boxShadow: "0 4px 20px rgba(0,0,0,0.04)",
+                      background: "#252525",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      boxShadow: "0 4px 20px rgba(0,0,0,0.35)",
                       transition: "transform 0.3s ease, box-shadow 0.3s ease",
                     }}
                   >
@@ -730,7 +737,7 @@ const LandingHosting = () => {
                       style={{
                         width: "56px",
                         height: "56px",
-                        background: "linear-gradient(135deg, #150e23, #600B56)",
+                        background: "#700047",
                         color: "#fff",
                         fontSize: "26px",
                       }}
@@ -764,7 +771,7 @@ const LandingHosting = () => {
                 <span
                   className="text-uppercase fw-bold"
                   style={{
-                    background: "linear-gradient(135deg, #150e23, #600B56)",
+                    background: "linear-gradient(135deg, #f06ba8, #facb0e)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     letterSpacing: "2px",
@@ -798,7 +805,7 @@ const LandingHosting = () => {
                       <i
                         className="bi bi-check-circle-fill me-2"
                         style={{
-                          background: "linear-gradient(135deg, #150e23, #600B56)",
+                          background: "linear-gradient(135deg, #f06ba8, #facb0e)",
                           WebkitBackgroundClip: "text",
                           WebkitTextFillColor: "transparent",
                         }}
@@ -825,14 +832,14 @@ const LandingHosting = () => {
         {/* FAQ */}
         <section
           className="py-5"
-          style={{ background: "#ffffff", paddingTop: "80px", paddingBottom: "80px" }}
+          style={{ background: "#151515", paddingTop: "80px", paddingBottom: "80px" }}
         >
           <div className="container">
             <div className="text-center mb-5 animate-fadeUp">
               <span
                 className="text-uppercase fw-bold"
                 style={{
-                  background: "linear-gradient(135deg, #150e23, #600B56)",
+                  background: "linear-gradient(135deg, #f06ba8, #facb0e)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   letterSpacing: "2px",
@@ -858,8 +865,8 @@ const LandingHosting = () => {
                     key={i}
                     className="mb-3 rounded-3"
                     style={{
-                      background: "#fff",
-                      border: "1px solid #eee",
+                      background: "#252525",
+                      border: "1px solid rgba(255,255,255,0.12)",
                       overflow: "hidden",
                     }}
                   >
@@ -869,7 +876,7 @@ const LandingHosting = () => {
                       style={{
                         background:
                           openFaq === i
-                            ? "linear-gradient(135deg, #150e23, #600B56)"
+                            ? "linear-gradient(135deg, #f06ba8, #facb0e)"
                             : "none",
                         WebkitBackgroundClip: openFaq === i ? "text" : "unset",
                         WebkitTextFillColor:
@@ -976,6 +983,12 @@ const LandingHosting = () => {
       </main>
 
       <style jsx global>{`
+        .landing-hosting .text-muted {
+          color: rgba(255, 255, 255, 0.68) !important;
+        }
+        .landing-hosting .btn-outline-primary {
+          color: #facb0e;
+        }
         .plan-card-tilt {
           overflow: hidden;
           transform-style: preserve-3d;

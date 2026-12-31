@@ -1,5 +1,5 @@
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import ServicesHero from "@/components/Servicios/ServicesHero";
 import ServicesShowcase, { ServicesCards } from "@/components/Servicios/ServicesShowcase";
 import PrimaryAbout from "@/components/Saas/About/PrimaryAbout";
@@ -12,7 +12,7 @@ import styles from "./ServiciosPage.module.css";
 export default function ServiciosPage() {
   return (
     <MainLayout>
-      <PrimaryHeader />
+      <SiteHeader />
       <div className={styles.page} data-services-page data-primary-page>
         <main className="services-page style-5">
           <ServicesHero>

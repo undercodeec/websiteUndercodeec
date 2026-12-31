@@ -1,5 +1,5 @@
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import UnderCodeec from "@/components/Navbars/UnderCodeec";
 import styles from "./UnderCodeecPage.module.css";
@@ -8,7 +8,7 @@ export default function UnderCodeecPage() {
   return (
     <MainLayout>
       <div className={styles.page} data-undercodeec-page data-primary-page>
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           <PrimaryPageHero
             label="Undercode: soluciones digitales que hacen avanzar negocios"

@@ -71,32 +71,24 @@ html.dark .hud-brand-logo {
   filter: brightness(0) invert(1);
 }
 
-/* The HSC mark paints itself with an internal SVG gradient. Filtering the
-   finished SVG ensures that paint remains solid white in night mode. */
+/*
+ * Some engines do not blend mix-blend-mode against a background propagated
+ * from <body>, which turns difference-blended white text black on the dark
+ * home (e.g. the "Transformamos tus ideas..." headline). Use normal white ink
+ * for text over flat dark areas; media overlays keep their blend mode.
+ */
+html.dark body [data-page="home"] .mbm-diff:not(.hcs-content-w):not(.hg-grid-overlay) {
+  mix-blend-mode: normal !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* The HSC mark keeps its brand gradient in night mode, over the black
+   section, so the headline stays white and legible throughout the scroll
+   animation (no full-screen white flood with black text). */
 html.dark .s.is-hsc,
 html.dark .s.is-hsc .c.is-hsc {
   mix-blend-mode: normal !important;
-}
-
-html.dark .s.is-hsc [hsc-img] svg {
-  filter: brightness(0) invert(1) !important;
-  mix-blend-mode: normal !important;
-}
-
-html.dark .s.is-hsc #hsc-expansion-gradient stop {
-  stop-color: #fff !important;
-}
-
-html.dark .s.is-hsc [hsc-img] svg :is(path, circle, ellipse, polygon, polyline, rect) {
-  fill: #fff !important;
-  stroke: none !important;
-}
-
-/* The HSC headline sits over its white SVG and must remain legible. */
-html.dark .s.is-hsc [hsc-text],
-html.dark .s.is-hsc [hsc-text] * {
-  color: #000 !important;
-  -webkit-text-fill-color: #000 !important;
 }
 
 html.dark .s.is-hsc .hsc-text-w {

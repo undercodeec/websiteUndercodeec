@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import MarketingHero from "@/components/Marketing/MarketingHero";
 import MarketingIntro from "@/components/Marketing/MarketingIntro";
 import EspanaPrimaryContent from "@/components/Marketing/EspanaPrimaryContent";
@@ -52,7 +52,7 @@ export default function EspanaPage() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           <MarketingHero
             label="Diseño web España para empresas"

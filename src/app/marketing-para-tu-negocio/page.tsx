@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import MarketingHero from "@/components/Marketing/MarketingHero";
 import MarketingIntro from "@/components/Marketing/MarketingIntro";
 import MarketingPrimaryContent from "@/components/Marketing/MarketingPrimaryContent";
@@ -45,7 +45,7 @@ export default function MarketingParaTuNegocioPage() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           <MarketingHero />
           <MarketingIntro />

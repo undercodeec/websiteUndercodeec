@@ -55,6 +55,11 @@ html.dark {
   background: var(--primary-theme-paper);
 }
 
+body:has([data-primary-page]) {
+  color: var(--primary-theme-ink);
+  background: var(--primary-theme-paper);
+}
+
 html.dark body:has([data-primary-page]) {
   color: var(--primary-theme-ink);
   background: var(--primary-theme-paper);

@@ -11,6 +11,11 @@
   font-size: var(--primary-body-size);
 }
 
+:global(html.dark) .content {
+  --line: rgba(255, 255, 255, .28);
+  --muted: rgba(255, 255, 255, .68);
+}
+
 .directory {
   min-height: 100dvh;
   padding: clamp(5rem, 9vw, 9rem) var(--primary-page-gutter);
@@ -169,6 +174,13 @@
 .channelCard:focus-visible p,
 .channelCard:focus-visible .cardTop {
   color: rgba(244, 244, 240, .72);
+}
+
+:global(html.dark) .channelCard:hover p,
+:global(html.dark) .channelCard:hover .cardTop,
+:global(html.dark) .channelCard:focus-visible p,
+:global(html.dark) .channelCard:focus-visible .cardTop {
+  color: rgba(29, 29, 29, .72);
 }
 
 .channelCard:focus-visible {

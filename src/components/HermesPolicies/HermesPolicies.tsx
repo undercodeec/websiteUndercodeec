@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
 import { useConsent } from "@/components/Consent/ConsentManager";
@@ -40,7 +40,7 @@ export default function HermesPolicies({ type }: { type: "privacy" | "deletion" 
 
   return <MainLayout>
     <div className={`${styles.page} ${localStyles.hermes}`} data-policies-page data-primary-page>
-      <PrimaryHeader />
+      <SiteHeader />
       <main className="politica-playconsole">
         <PrimaryPageHero label="Hermes / Protección de datos" lines={isPrivacy ? ["Privacidad", "clara para", "Hermes"] : ["Tus datos", "tu derecho", "a decidir"]} topMeta="Legal / Datos / Transparencia" summary={isPrivacy ? "Conoce cómo tratamos y protegemos los datos personales en Hermes." : "Conoce cómo solicitar la eliminación de tus datos personales relacionados con Hermes."} bottomMeta="Tecnología construida sobre confianza" titleId="hermes-policy-hero-title" />
         <div className={styles.preferencesAction}><button type="button" onClick={openSettings}>Preferencias de cookies <span aria-hidden="true">&#8594;</span></button></div>

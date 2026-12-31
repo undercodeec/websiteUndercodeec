@@ -11,7 +11,7 @@
   --legal-gold-dim: rgba(186,163,120,.08);
   --legal-text: #e8e4dc;
   --legal-text-muted: #9a9589;
-  --legal-text-dim: #6b675f;
+  --legal-text-dim: #8f8a7e;
   --legal-heading: #f2efe8;
   --legal-accent: #c9a96e;
   --legal-shadow: 0 4px 30px rgba(0,0,0,.4);
@@ -21,6 +21,7 @@
 }
 
 /* Page */
+body:has(.contratos-page) { background:var(--legal-bg); }
 .contratos-page { background:var(--legal-bg); min-height:100vh; position:relative; overflow-x:hidden; }
 .contratos-page::before { content:''; position:fixed; inset:0; background:radial-gradient(ellipse 60% 40% at 20% 10%,rgba(186,163,120,.03) 0%,transparent 70%),radial-gradient(ellipse 50% 50% at 80% 90%,rgba(186,163,120,.02) 0%,transparent 70%); pointer-events:none; z-index:0; }
 

@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import ContratoPDF, { ContratoData, INITIAL_DATA } from "./ContratoPDF";
+import SiteHeader from "@/components/SiteHeader";
 import "@/styles/contratos.css";
 import wizardData from "@/data/Preview/wizard-config.json";
 
@@ -404,6 +405,7 @@ export default function ContratosContent() {
 
   return (
     <div className="contratos-page">
+      <SiteHeader />
       <header className="contratos-hero">
         <div className="contratos-hero__icon"><ScaleIcon /></div>
         <div className="contratos-hero__badge">Marco Legal &amp; Jurídico</div>

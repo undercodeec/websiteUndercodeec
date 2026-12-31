@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import MainLayout from "@/layouts/Main";
-import { PrimaryHeader } from "@/components/Primary";
+import SiteHeader from "@/components/SiteHeader";
 import PrimaryPageHero from "@/components/Marketing/MarketingHero";
 import TrajectoryPrimaryContent from "@/components/Trajectory/TrajectoryPrimaryContent";
 import ServiciosPrimaryFooter from "@/components/Servicios/ServiciosPrimaryFooter";
@@ -15,7 +15,7 @@ export default function NuestraTrayectoriaPage() {
   return (
     <MainLayout>
       <div className={styles.page} data-trajectory-page data-primary-page>
-        <PrimaryHeader />
+        <SiteHeader />
         <main>
           <PrimaryPageHero
             label="Nuestra trayectoria: ideas convertidas en soluciones digitales"

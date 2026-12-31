@@ -12,7 +12,7 @@ import {
 
 export type SiteTheme = "light" | "dark";
 
-export const SITE_THEME_STORAGE_KEY = "undercodeec-home-theme";
+export const SITE_THEME_STORAGE_KEY = "undercodeec-theme-v2";
 
 type ThemeContextValue = {
   theme: SiteTheme;
@@ -32,7 +32,7 @@ function applyTheme(theme: SiteTheme) {
 }
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<SiteTheme>("light");
+  const [theme, setThemeState] = useState<SiteTheme>("dark");
 
   const setTheme = useCallback((nextTheme: SiteTheme) => {
     applyTheme(nextTheme);
@@ -50,14 +50,14 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   }, [setTheme, theme]);
 
   useEffect(() => {
-    const initialTheme: SiteTheme = document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light";
+    const initialTheme: SiteTheme = document.documentElement.classList.contains("light")
+      ? "light"
+      : "dark";
     const syncFrame = window.requestAnimationFrame(() => setThemeState(initialTheme));
 
     const syncTheme = (event: StorageEvent) => {
       if (event.key !== SITE_THEME_STORAGE_KEY) return;
-      const nextTheme: SiteTheme = event.newValue === "dark" ? "dark" : "light";
+      const nextTheme: SiteTheme = event.newValue === "light" ? "light" : "dark";
       applyTheme(nextTheme);
       setThemeState(nextTheme);
     };
